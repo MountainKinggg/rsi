@@ -1,0 +1,5 @@
+{
+  "reason": "Interrupted before the old runner wrote any graded task records. Costs included. Excluded from all decisions.",
+  "sha256": "6b4010649f03d7487c4a6f075b076f2cce5606bdd42e1651c7f6744adb326345",
+  "original_tag": "perf-g02-dev-r1"
+}

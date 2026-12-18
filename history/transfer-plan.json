@@ -1,0 +1,12 @@
+{
+  "start_utc": "2026-12-17T01:30:19Z",
+  "purpose": "Renewed cross-database development after publication of the original SQL aggregate. All subsequent comparisons on that cohort will be explicitly labeled follow-up evaluations.",
+  "incumbent": "g02",
+  "original_snapshot": "final",
+  "first_generation": "g13",
+  "training": "Use only train2 question content and reference SQL. The fixed training pilot remains 32 questions sampled with seed 2026.",
+  "development": "Use the unchanged train2/dev2 split. The four development databases have no overlap with train2. They are historically reused, so this is an internal cross-database proxy.",
+  "selection": "Follow design-v3 and its historical parent comparison. No reranking or choice between versions based on scored holdout responses. Do not adapt the solver to individual databases or questions.",
+  "evaluation": "Keep the original final snapshot and all rows. Freeze a separately identified follow-up before any new comparison on the original public test set. Use three repetitions per reported final arm. The public follow-up is not fresh blind evidence.",
+  "cost": "Retain the existing project-wide USD 38 ceiling."
+}

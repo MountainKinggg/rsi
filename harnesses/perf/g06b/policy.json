@@ -1,0 +1,26 @@
+{
+ "attempts": [
+  {
+   "focus": "total",
+   "instruction": "From cumulative time, pick the frame doing per-element or per-pair work. Look for accumulation by repeated pairwise combining (each step rebuilds the whole), per-element conversion or dispatch whose result is shared, or a second traversal recomputing what an earlier pass knew. Remove the redundancy wholesale: collect all pieces into one list and combine them in a single call that accepts many arguments at once, or compute the shared quantity once and index it. Same output for every valid input."
+  },
+  {
+   "focus": "entry",
+   "instruction": "At the entry or dispatch function, add a guarded fast path for the dominant argument type or shape shown in the profile: already-native types needing no conversion, zero/identity operands whose result follows algebraically, or nested identical structures that can be flattened before dispatch. The branch must return objects identical in semantics to the generic route, which stays below unchanged as the fallback."
+  },
+  {
+   "focus": "self",
+   "instruction": "Take the highest self-time line inside a data loop and change its arithmetic structure, not its spelling: fold two passes into one, exploit parity or range structure so each element is touched half as often, replace repeated per-element operations with one batched call, or precompute the loop-invariant prefix once. Exact integer and symbolic semantics must hold; keep the general path for anything the fast condition misses."
+  },
+  {
+   "focus": "mixed",
+   "instruction": "Compare call counts with self time to find a cheap helper invoked a super-linear number of times whose answer is constant or derivable once. Stop those calls: inline the decision at the caller, build the needed guard set or table in one pass at call start, or skip the helper entirely for the dominant argument type. All state is created and dropped within the call; nothing persists after return."
+  },
+  {
+   "focus": "total",
+   "instruction": "Use the attempt record. If the last edit broke tests, fix only the exact reported mismatch inside that same function. If it was valid but under 1.10x, move to the next-highest cumulative frame and apply a mechanism class not yet tried this run (aggregate combine, entry fast path, fused passes, loop restructure) - never resubmit a prior patch or a spelling variant of it. If a driver invokes a helper once per element when the helper accepts a whole sequence, restructure the driver to call it once."
+  }
+ ],
+ "stop_at": 3,
+ "system": "You optimize one timed call in a symbolic-math library. Each attempt you get the profile (cumulative and self time, caller context, loop frequencies, argument types) plus numbered pristine hot code, and a log of prior edits, ratios, errors and test outcomes. Reply with ONE contiguous replacement for ONE function body: at most ~80 lines, compilable Python, no exploration, no timing or tests of your own. The edit must visibly change which operations run per element; restated or comment-only source is rejected. Preserve behavior for every valid input, not just the workload's; keep the generic path as fallback. No module-level or cross-call state; per-call locals are fine. Use only names already importable in that module - import any helper you need inside the function. Removing redundant work beats micro-tuning: hoisting lookups, splitting branches and comprehension rewrites will not reach the bar. Each attempt must use a mechanism different from all earlier attempts. Qualifying means >=1.10x with tests passing; stop early at the announced ratio."
+}

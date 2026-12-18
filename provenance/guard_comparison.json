@@ -1,0 +1,23 @@
+[
+ {
+  "source": "g06d",
+  "guard": "g06e",
+  "task_id": 0,
+  "changed_callback": true
+ },
+ {
+  "source": "g06d",
+  "guard": "g06e",
+  "task_id": 18,
+  "tested": 6,
+  "mismatch": "uniquely_named_symbol('x', [Function('x')(t)])",
+  "original": "Symbol x0",
+  "patched": "Symbol x"
+ },
+ {
+  "source": "g06d",
+  "guard": "g06e",
+  "task_id": 11,
+  "tested": 5
+ }
+]

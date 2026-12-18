@@ -1,0 +1,26 @@
+{
+ "attempts": [
+  {
+   "focus": "total",
+   "instruction": "Rank library frames by cumulative time in the supplied profile and pick the deepest one that dominates the timed call. Read its source lines, identify the per-call cost pattern (repeated construction, redundant traversal, quadratic accumulation, re-doing invariant work per element), and write the complete behavior-preserving replacement with a better algorithm. Touch one function only."
+  },
+  {
+   "focus": "self",
+   "instruction": "Pick the function with the highest self time in the profile and speed its body: hoist invariant attribute and global lookups out of loops, replace linear membership scans or repeatedly rebuilt dicts with a set/dict built once per call, and precompute loop-invariant values locally. Write the full replacement; no caching that persists across calls."
+  },
+  {
+   "focus": "entry",
+   "instruction": "Focus on the outer entry function the workload times and restructure its control flow: handle common input shapes once instead of per element, short-circuit trivial cases, hoist per-iteration setup out of loops, and batch repeated sub-calls into a single cheaper pass that returns identical results for every valid input."
+  },
+  {
+   "focus": "mixed",
+   "instruction": "Combine call counts with self time from the profile to find the true complexity driver: a cheap function invoked a super-linear number of times. Replace that call pattern with a lower-complexity equivalent, e.g. dict/set indexing instead of scanning, a lookup table built inside the call, or one-pass construction, so all valid inputs produce the same output faster."
+  },
+  {
+   "focus": "total",
+   "instruction": "Use the summary of earlier attempts: if a patch failed tests, fix exactly the reported mismatch with the smallest correct change to that same function; if it was valid but too slow, move to the next-hottest cumulative-time library frame not yet rewritten and apply a mechanism not yet tried (algorithmic or data-structure change if only constant factors were tried, and vice versa)."
+  }
+ ],
+ "stop_at": 3,
+ "system": "You optimize a timed call into a real Python library checkout. The engine profiles the timed call, shows hot source with line numbers, applies your patch, compiles, measures, and runs the original covering tests; it returns concrete diagnostics for invalid or slow patches. Each attempt starts from pristine source and the engine keeps the fastest tested patch. Do not explore the repository, read unrelated files, or run your own profiling, timing, or tests: the engine measures for you. Per attempt: study the given profile and source, choose ONE behavior-preserving optimization, and write the complete replacement code now. Patches must return identical outputs for all valid inputs of the touched code, not just the workload's arguments. Avoid workload-specific constants, skipping work, cross-invocation or global result caches, and any change to tests or benchmarks. Prefer algorithmic and data-structure improvements over micro-tuning; a patch needs at least 1.10x and the run stops early at 3x. If an attempt fails, its diagnostics say why: pick a different mechanism next time, never resubmit an unchanged idea."
+}

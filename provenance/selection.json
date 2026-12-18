@@ -1,0 +1,287 @@
+{
+ "scope": "Local SymPy subset of SWE-efficiency. Recorded log values are rounded. The original filter used the unrounded values and required a passing base and reference, at least 0.0005 seconds base time and a reference speedup of at least 1.3. Use splits/perf_reference.json for full precision on the selected tasks.",
+ "counts": {
+  "base workload failed": 7,
+  "included": 23,
+  "base tests failed": 2,
+  "below timing or reference speed threshold": 7
+ },
+ "candidates": [
+  {
+   "instance_id": "sympy__sympy-10621",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-10919",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-11675",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-11676",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-11789",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-12640",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-14772",
+   "disposition": "base workload failed"
+  },
+  {
+   "instance_id": "sympy__sympy-15379",
+   "disposition": "included",
+   "rounded_base_s": 6.2416,
+   "rounded_reference_s": 0.0309,
+   "rounded_speedup": 202.2,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-15453",
+   "disposition": "base tests failed"
+  },
+  {
+   "instance_id": "sympy__sympy-15736",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 0.0001,
+   "rounded_reference_s": 0.0,
+   "rounded_speedup": 10.3,
+   "test_files": 2
+  },
+  {
+   "instance_id": "sympy__sympy-15909",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 0.0003,
+   "rounded_reference_s": 0.0002,
+   "rounded_speedup": 1.4,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-16134",
+   "disposition": "included",
+   "rounded_base_s": 8.3823,
+   "rounded_reference_s": 0.0002,
+   "rounded_speedup": 40453.4,
+   "test_files": 1
+  },
+  {
+   "instance_id": "sympy__sympy-17916",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 0.0001,
+   "rounded_reference_s": 0.0,
+   "rounded_speedup": 1.8,
+   "test_files": 2
+  },
+  {
+   "instance_id": "sympy__sympy-18276",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 0.0,
+   "rounded_reference_s": 0.0,
+   "rounded_speedup": 1.0,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-18591",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 0.0,
+   "rounded_reference_s": 0.0,
+   "rounded_speedup": 2.0,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-19270",
+   "disposition": "included",
+   "rounded_base_s": 0.1729,
+   "rounded_reference_s": 0.1306,
+   "rounded_speedup": 1.3,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-20228",
+   "disposition": "included",
+   "rounded_base_s": 1.6788,
+   "rounded_reference_s": 0.0011,
+   "rounded_speedup": 1478.2,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-20384",
+   "disposition": "included",
+   "rounded_base_s": 6.3222,
+   "rounded_reference_s": 0.1599,
+   "rounded_speedup": 39.5,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-20989",
+   "disposition": "included",
+   "rounded_base_s": 12.8862,
+   "rounded_reference_s": 6.4699,
+   "rounded_speedup": 2.0,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-21006",
+   "disposition": "base tests failed"
+  },
+  {
+   "instance_id": "sympy__sympy-21169",
+   "disposition": "included",
+   "rounded_base_s": 7.1689,
+   "rounded_reference_s": 2.0421,
+   "rounded_speedup": 3.5,
+   "test_files": 1
+  },
+  {
+   "instance_id": "sympy__sympy-21391",
+   "disposition": "included",
+   "rounded_base_s": 4.1928,
+   "rounded_reference_s": 2.386,
+   "rounded_speedup": 1.8,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-21455",
+   "disposition": "included",
+   "rounded_base_s": 0.004,
+   "rounded_reference_s": 0.0017,
+   "rounded_speedup": 2.4,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-21501",
+   "disposition": "included",
+   "rounded_base_s": 0.6899,
+   "rounded_reference_s": 0.033,
+   "rounded_speedup": 20.9,
+   "test_files": 4
+  },
+  {
+   "instance_id": "sympy__sympy-21543",
+   "disposition": "included",
+   "rounded_base_s": 17.5941,
+   "rounded_reference_s": 9.2403,
+   "rounded_speedup": 1.9,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-21954",
+   "disposition": "included",
+   "rounded_base_s": 0.0012,
+   "rounded_reference_s": 0.0003,
+   "rounded_speedup": 3.7,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-23696",
+   "disposition": "included",
+   "rounded_base_s": 0.0092,
+   "rounded_reference_s": 0.0,
+   "rounded_speedup": 493.7,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-24313",
+   "disposition": "included",
+   "rounded_base_s": 5.3285,
+   "rounded_reference_s": 0.0023,
+   "rounded_speedup": 2280.4,
+   "test_files": 1
+  },
+  {
+   "instance_id": "sympy__sympy-24485",
+   "disposition": "included",
+   "rounded_base_s": 0.048,
+   "rounded_reference_s": 0.0032,
+   "rounded_speedup": 15.1,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-24792",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 4.6316,
+   "rounded_reference_s": 4.0352,
+   "rounded_speedup": 1.1,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-24884",
+   "disposition": "included",
+   "rounded_base_s": 0.0482,
+   "rounded_reference_s": 0.0182,
+   "rounded_speedup": 2.6,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-25452",
+   "disposition": "included",
+   "rounded_base_s": 0.0126,
+   "rounded_reference_s": 0.0004,
+   "rounded_speedup": 29.6,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-25591",
+   "disposition": "below timing or reference speed threshold",
+   "rounded_base_s": 0.0036,
+   "rounded_reference_s": 0.0028,
+   "rounded_speedup": 1.3,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-25631",
+   "disposition": "included",
+   "rounded_base_s": 27.0243,
+   "rounded_reference_s": 6.323,
+   "rounded_speedup": 4.3,
+   "test_files": 1
+  },
+  {
+   "instance_id": "sympy__sympy-26057",
+   "disposition": "included",
+   "rounded_base_s": 2.9314,
+   "rounded_reference_s": 0.1227,
+   "rounded_speedup": 23.9,
+   "test_files": 6
+  },
+  {
+   "instance_id": "sympy__sympy-26063",
+   "disposition": "included",
+   "rounded_base_s": 2.9675,
+   "rounded_reference_s": 0.0245,
+   "rounded_speedup": 120.9,
+   "test_files": 5
+  },
+  {
+   "instance_id": "sympy__sympy-26367",
+   "disposition": "included",
+   "rounded_base_s": 0.0077,
+   "rounded_reference_s": 0.0006,
+   "rounded_speedup": 13.2,
+   "test_files": 1
+  },
+  {
+   "instance_id": "sympy__sympy-26710",
+   "disposition": "included",
+   "rounded_base_s": 0.0009,
+   "rounded_reference_s": 0.0005,
+   "rounded_speedup": 2.0,
+   "test_files": 1
+  },
+  {
+   "instance_id": "sympy__sympy-27051",
+   "disposition": "included",
+   "rounded_base_s": 0.0088,
+   "rounded_reference_s": 0.0,
+   "rounded_speedup": 3626.6,
+   "test_files": 1
+  }
+ ]
+}

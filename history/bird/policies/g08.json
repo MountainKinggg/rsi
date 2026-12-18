@@ -1,0 +1,216 @@
+{
+ "candidate": "g08",
+ "source": "g02",
+ "prompt": "You are the improvement agent. Your job is to write an executable policy for a small Qwen model. You can choose the provided tool schedule and write its reusable skills, instructions and stopping rules. Work from training evidence only. Never name an instance, schema, table, file, task, test case, repository-specific function, answer, or data literal. The supplied engine handles IO, timeouts, measurement and guard rails. Give concrete directions that improve decisions when Qwen faces a NEW problem. Think about where the evidence shows it spends calls and which guesses fail. Prefer an actionable short skill over a long list of maxims. When revising, read the last policy and the evidence, isolate one mechanism, and avoid repeating a failed strategy.\n\nCall propose_policy with a diagnosis, a falsifiable prediction, and the complete policy. Do not solve the examples. Only text inside the policy is seen by Qwen. Keep each field succinct.\n\nEach problem has a request, optional evidence, and a SQLite database. The metric compares sets of result tuples with exact values and columns in specified order. An earlier version with complete column documentation and validated submission solved half of the training set using eight calls per query. A more recent two-call version first wrote an entire query and up to two probes, then reviewed it. Requiring a full query up front was costly in thinking mode (many truncated outputs). Disabling reasoning on every call failed on complex semantics. Design a general skill that explores economically while retaining real reasoning. Avoid rules that assume any one schema. Inspect failures for evidence of what needs careful thought.\n\nThe new engine offers read-only run_sql and submit. The initial prompt contains the schema, types, keys, selected notes, and sample values. Use run_sql to gather targeted evidence BEFORE committing to a particular interpretation. The runtime shows successful results, returns syntax errors and warns once about empty rows or a NULL scalar, with a final answer deadline. A submit call is an actual answer unless rejected. Repeated identical SQL gets a reminder to move forward. You may set \"strategy\" to \"review\" (one separate check on every completed query), \"conditional\" (only on suspicious or unresolved queries), or \"duel\" (alternate solution and arbitration when they disagree). \"schema\" can be \"compact\" (more sample values) or \"focused\" (more definitions). The \"draft\" skill applies to interactive solving, the \"verify\" skill to the last decision. Keep the system, draft and verify instructions precise and brief, ideally under 130 words each. Aim to improve semantic correctness, use at most five calls on average, and do not overconstrain the solver to invent extra conditions. Do not refer to actual benchmark entities, dataset names, columns, table names, or examples. Use the same policy on every database.\n",
+ "context": {
+  "training": {
+   "source": "g02",
+   "outcomes": {
+    "correct": 50,
+    "wrong_value": 31,
+    "wrong_column_count": 8,
+    "numeric_format": 4,
+    "wrong_row_count": 6,
+    "empty_result": 1
+   },
+   "examples": [
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_column_count",
+     "question": "I'd like to review the breadth of each gold-card account's external payment network. For every account that has a gold credit card, could you list: the account id, the district name and region of the branch, the total amount received, the total amount withdrawn, the number of loans taken, and the number of accounts at other banks that money was transferred t",
+     "evidence": "An external counterparty account is an account at another bank that money was transferred to or received from. Amount received refers to credit transactions, which carry transactio",
+     "prediction": "SELECT DISTINCT a.district_id, d.A2\nFROM account a\nJOIN district d ON a.district_id = d.district_id\nLIMIT 20",
+     "reference": "WITH gold_accounts AS (SELECT d.account_id FROM disp d JOIN card c ON c.disp_id = d.disp_id WHERE c.type = 'gold' GROUP BY d.account_id), trans_stats AS (SELECT account_id, SUM(CASE WHEN type = 'PRIJEM' THEN amount ELSE 0 END) AS total_received, SUM(CASE WHEN type = 'VYDAJ' THEN amount ELSE 0 END) AS total_withdrawn, COUNT(DISTINCT CASE WHEN bank IS NOT NULL THEN account END) AS external_counterparty_accounts FROM trans GROUP BY account_id), loan_stats AS (SELECT account_id, COUNT(loan_id) AS loan_count FROM loan G"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "Among all posts whose title contains the phrase 'principal component scores', which one has the most related posts linked to it? For each such post, give me the post title and the number of related posts. If several posts tie for the most, list every one of them with their counts. The count should cover related posts across the site's entire history.",
+     "evidence": "A related post is another post that the community's link records connect to a given post.",
+     "prediction": "WITH post_related_counts AS (\n    SELECT \n        p.Id,\n        p.Title,\n        COUNT(DISTINCT CASE \n            WHEN pl.PostId = p.Id THEN pl.RelatedPostId \n            WHEN pl.RelatedPostId = p.Id THEN pl.PostId \n        END) as num_related\n    FROM posts p\n    LEFT JOIN postLinks pl ON p.Id = pl.PostId OR p.Id = pl.RelatedPostId\n    WHERE p.Title LIKE '%principal component scores%'\n    GROUP BY p.Id, p.Title\n)\nSELECT Title, num_related\nFROM post_related_counts\nWHERE num_related = (SELECT MAX(num_related) FROM p",
+     "reference": "WITH counts AS (SELECT p.Id AS post_id, p.Title AS title, COUNT(DISTINCT pl.RelatedPostId) AS related_posts FROM posts p JOIN postLinks pl ON pl.PostId = p.Id WHERE p.Title LIKE '%principal component scores%' GROUP BY p.Id, p.Title) SELECT title, related_posts FROM counts WHERE related_posts = (SELECT MAX(related_posts) FROM counts) ORDER BY title"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "I'm preparing a partner-bank negotiation and want to focus on our big-city clients. Please tell me, for 1998 (1 January through 31 December 1998), where the money went from gold credit card clients' accounts held at branches in large districts. Specifically: for accounts whose owner has a gold credit card, and whose branch is located in a district with at le",
+     "evidence": "Gold credit card means card type 'gold'; account owner means disposition type 'OWNER'; the counter-account is the partner account at another bank to which a payment is sent; the di",
+     "prediction": "WITH payment_stats AS (\n    SELECT \n        t.bank,\n        t.account,\n        COUNT(*) as payment_count,\n        SUM(t.amount) as total_amount\n    FROM trans t\n    JOIN account a ON t.account_id = a.account_id\n    JOIN disp dd ON a.account_id = dd.account_id\n    JOIN card c ON dd.disp_id = c.disp_id\n    JOIN district d ON a.district_id = d.district_id\n    WHERE c.type = 'gold'\n        AND dd.type = 'OWNER'\n        AND CAST(d.A4 AS INTEGER) >= 250000\n        AND t.type = 'VYDAJ'\n        AND t.date >= '1998-01-01'\n ",
+     "reference": "WITH gold_accounts AS (SELECT d.account_id FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = 'gold' AND d.type = 'OWNER'), outgoing AS (SELECT t.bank AS bank, t.account AS account, COUNT(*) AS n_payments, SUM(t.amount) AS total_amount FROM trans t JOIN account a ON a.account_id = t.account_id JOIN district di ON di.district_id = a.district_id WHERE t.account_id IN (SELECT account_id FROM gold_accounts) AND t.type = 'VYDAJ' AND t.date >= '1998-01-01' AND t.date <= '1998-12-31' AND t.account > 0 AND CAS"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "What was the average reputation of users located in India who created a post in 2010? Please give me a single number rounded to two decimal places. Note: 'in 2010' means the calendar year 2010 based on the post's creation date, and any type of post counts. A user counts as located in India only if their location is actually India - a place that merely contai",
+     "evidence": "",
+     "prediction": "SELECT ROUND(AVG(u.Reputation), 2) as avg_reputation\nFROM users u\nWHERE u.Location = 'India'\nAND EXISTS (\n    SELECT 1 FROM posts p\n    WHERE p.OwnerUserId = u.Id\n    AND p.CreaionDate >= '2010-01-01'\n    AND p.CreaionDate < '2011-01-01'\n)",
+     "reference": "SELECT ROUND(AVG(u.Reputation), 2) AS avg_reputation FROM users u WHERE (trim(u.Location) = 'India' OR (instr(u.Location, ',') > 0 AND trim(substr(u.Location, instr(u.Location, ',') + 1)) = 'India')) AND u.Id IN (SELECT p.OwnerUserId FROM posts p WHERE p.CreaionDate >= '2010-01-01' AND p.CreaionDate < '2011-01-01')"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm profiling the authors behind poorly received R posts to see if they tend to be low-reputation members. Can you give me the average reputation of the users who own posts tagged with the R tag that have a score below 20? Just the single number, rounded to the nearest whole number.",
+     "evidence": "'r' is the tag used on this site for the R programming language for statistical computing.",
+     "prediction": "SELECT ROUND(AVG(u.Reputation))\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE p.Tags LIKE '%<r>%' AND p.Score < 20",
+     "reference": "SELECT ROUND(AVG(u.Reputation)) AS avg_reputation FROM users u WHERE u.Id IN (SELECT p.OwnerUserId FROM posts p WHERE p.Score < 20 AND p.Tags LIKE '%' || '<' || 'r' || '>' || '%')"
+    },
+    {
+     "calls": 3,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "Which set contains the Aven Mindcensor printing that uses the newest card frame? I want the set's name and its release date. Count every printing, including promotional and online-only ones. If several printings share the newest frame, use the most recently released one; if the release dates tie too, list each such set once. Please give me the set name, not ",
+     "evidence": "Frame version: the frame style used for a printing; frame styles are identified by the year that style was introduced.",
+     "prediction": "SELECT s.name, s.releaseDate\nFROM cards c\nJOIN sets s ON c.setCode = s.code\nWHERE c.name = 'Aven Mindcensor'\nAND c.frameVersion = 'future'",
+     "reference": "SELECT DISTINCT s.name AS setName, s.releaseDate FROM cards AS c JOIN sets AS s ON s.code = c.setCode WHERE c.name = 'Aven Mindcensor' AND CAST(c.frameVersion AS INTEGER) = (SELECT MAX(CAST(frameVersion AS INTEGER)) FROM cards WHERE name = 'Aven Mindcensor') AND s.releaseDate = (SELECT MAX(s2.releaseDate) FROM cards AS c2 JOIN sets AS s2 ON s2.code = c2.setCode WHERE c2.name = 'Aven Mindcensor' AND CAST(c2.frameVersion AS INTEGER) = (SELECT MAX(CAST(frameVersion AS INTEGER)) FROM cards WHERE name = 'Aven Mindcensor"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "numeric_format",
+     "question": "For a stats segment on creature power creep, I want to size the middle-to-big power band: how many card printings have a power greater than 3 and at most 10? Note that 3 itself is out (strictly greater than 3), but 10 itself counts (at most 10). Just the total number of printings, please.",
+     "evidence": "A printing is one printed appearance of a card in a set \u2013 the same card name appearing in different sets counts as several printings.",
+     "prediction": "SELECT COUNT(*) FROM cards WHERE type LIKE '%Creature%' AND power IS NOT NULL AND power != '' AND CAST(power AS REAL) > 3 AND CAST(power AS REAL) <= 10",
+     "reference": "SELECT COUNT(*) FROM cards WHERE CAST(power AS REAL) > 3 AND CAST(power AS REAL) <= 10"
+    },
+    {
+     "calls": 9,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "I'm writing an article about the Italian Grand Prix and want to know which first names recur among the drivers who finished second in that race. For every forename carried by two or more runners-up of the Italian Grand Prix across all its editions in the data, please give me one row with the forename and the number of runners-up who carried it. Order the row",
+     "evidence": "A runner-up is the driver who finished second in an edition of the Italian Grand Prix.",
+     "prediction": "SELECT d.forename, COUNT(*) as runnerup_count\nFROM races r\nJOIN results res ON r.raceId = res.raceId\nJOIN drivers d ON res.driverId = d.driverId\nWHERE r.name = 'Italian Grand Prix' AND res.position = 2\nGROUP BY d.forename\nHAVING COUNT(*) >= 2\nORDER BY runnerup_count DESC, d.forename ASC",
+     "reference": "SELECT d.forename AS forename, COUNT(DISTINCT d.driverId) AS runner_ups FROM races AS r INNER JOIN results AS x ON x.raceId = r.raceId INNER JOIN drivers AS d ON d.driverId = x.driverId WHERE r.name = 'Italian Grand Prix' AND x.position = 2 GROUP BY d.forename HAVING COUNT(DISTINCT d.driverId) > 1 ORDER BY runner_ups DESC, d.forename"
+    },
+    {
+     "calls": 11,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm reviewing what the money leaving our Pisek district branch's accounts is actually used for. What percentage of the total amount of outgoing payments that state a payment purpose went to household bill payments (SIPO)? Please give me a single percentage value, rounded to two decimals. Note this should be based only on payments that state a purpose, not al",
+     "evidence": "VYDAJ marks a transaction where money leaves the account. SIPO is the code for household bill payments. A payment states its purpose through its transaction characterization.",
+     "prediction": "SELECT \n    ROUND(100.0 * SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) / SUM(t.amount), 2) as percentage\nFROM trans t\nJOIN account a ON t.account_id = a.account_id\nJOIN district d ON a.district_id = d.district_id\nWHERE d.A2 = 'Pisek'\n    AND t.type = 'VYDAJ'\n    AND t.k_symbol IS NOT NULL\n    AND t.k_symbol != ''",
+     "reference": "SELECT ROUND(SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) * 100.0 / SUM(t.amount), 2) AS sipo_percentage_of_purposed_outgoing_payments FROM trans t JOIN account a ON t.account_id = a.account_id JOIN district d ON a.district_id = d.district_id WHERE d.A2 = 'Pisek' AND t.type = 'VYDAJ' AND t.k_symbol IS NOT NULL AND TRIM(t.k_symbol) <> ''"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm building an artifact-heavy Commander deck and want to know the size of the pool of zero-cost cards available to me. How many different cards have a printed mana cost of {0} and are legal in Commander? A card is legal in Commander if its Commander legality entry is marked Legal.",
+     "evidence": "Printed mana cost of 0 means the cost shown on the card is {0}. Commander is a format of play in which any card marked Legal for that format is playable.",
+     "prediction": "SELECT COUNT(DISTINCT c.uuid)\nFROM cards c\nINNER JOIN legalities l ON c.uuid = l.uuid\nWHERE c.manaCost = '{0}'\n  AND l.format = 'commander'\n  AND l.status = 'Legal'",
+     "reference": "SELECT COUNT(DISTINCT c.name) AS different_cards FROM cards c JOIN legalities l ON c.uuid = l.uuid WHERE c.manaCost = '{0}' AND l.format = 'commander' AND l.status = 'Legal'"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "empty_result",
+     "question": "I want to find out whether our borrowing households from larger population centres transact differently from local ones. For every account at the Prachatice branch that has taken at least one loan, please give me: the account number, the account opening date, the total amount ever borrowed, how many outside bank counterparties the account has transacted with",
+     "evidence": "An outside bank counterparty is a bank account at another institution that money was sent to or received from on a transfer transaction. District population is the number of inhabi",
+     "prediction": "SELECT account_id, COUNT(*) FROM disp WHERE type = 'OWNER' GROUP BY account_id HAVING COUNT(*) > 1",
+     "reference": "WITH borrowers AS (SELECT a.account_id, a.date AS opening_date, (SELECT SUM(l.amount) FROM loan l WHERE l.account_id = a.account_id) AS total_borrowed FROM account a WHERE a.district_id = (SELECT district_id FROM district WHERE A2 = 'Prachatice') AND a.account_id IN (SELECT account_id FROM loan)), owners AS (SELECT d.account_id, c.district_id AS home_district_id FROM disp d JOIN client c ON c.client_id = d.client_id WHERE d.type = 'OWNER'), counterparties AS (SELECT account_id, COUNT(DISTINCT account) AS cnt FROM t"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "numeric_format",
+     "question": "Among comments attached to existing posts with exactly one comment record in the data, how many have a score of zero?",
+     "evidence": "",
+     "prediction": "SELECT COUNT(*) FROM comments c WHERE c.Score = 0 AND c.PostId IN (SELECT PostId FROM comments GROUP BY PostId HAVING COUNT(*) = 1)",
+     "reference": "SELECT COUNT(*) FROM comments AS c JOIN posts AS p ON p.Id = c.PostId WHERE c.Score = 0 AND c.PostId IN (SELECT x.PostId FROM comments AS x GROUP BY x.PostId HAVING COUNT(*) = 1)"
+    }
+   ]
+  },
+  "prior": {
+   "previous": {
+    "draft": "Call 1. First list the requested output columns in order; the SELECT must contain exactly those columns, aliased as asked. Every WHERE/JOIN condition must be copied from the question or evidence text; add nothing merely plausible (no extra categories, types, or NOT NULL filters). Match counting grain to wording: distinct or different X means COUNT(DISTINCT X) on the natural name, each/every printing or occurrence means one row per record, number of X means COUNT of X rows. Superlatives: filter to the maximum with a subquery or CTE and keep ties unless told to break them. For numbers stored as text, TRIM then CAST before comparing, sorting, or summing. Round only as asked. Use at most two one-line probes to check value format, casing, delimiters, or blanks in columns you will filter on, or to sanity-count a key relation; never guess a literal. Then write the complete standard SQLite query.",
+    "schema": "compact",
+    "strategy": "review",
+    "system": "Two short calls per problem over a read-only SQLite database. Call 1: from the schema digest of names, keys, docs, and sample values, write one COMPLETE candidate query plus at most two one-line probes that resolve data ambiguity. Call 2: review the executed candidate against the question and repair only what the checklist finds, keeping the runnable core. Never rescan the database; trust the digest and probe results.",
+    "verify": "Call 2. Judge meaning, not just success. Checklist: (1) Column contract: count and order of SELECT columns equals the question list, aliases readable; fix omissions first. (2) Traceability: for each WHERE/JOIN condition cite the question phrase; a condition you cannot cite is the top cause of wrong values and should be removed. (3) Grain: DISTINCT and COUNT choices match distinct/each wording; join direction matches linked to versus linked from; aggregate questions return one row. (4) Types and strings: text numerics are TRIM+CAST; string equality respects sample format including case, delimiters, and trailing blanks. (5) Maxima: output equals the maximum and keeps ties. (6) Plausibility: sample values and row counts look sane; an empty or tiny result on a list question signals an over-filter. If a check fails, change ONE mechanism, keep the rest, and output the full repaired query. Keep the candidate only when every condition traces to the question."
+   },
+   "train_sample": {
+    "n": 32,
+    "parent": 14,
+    "draft": 6,
+    "review": 9,
+    "fixed": 4,
+    "lost": 1
+   },
+   "failures": [
+    {
+     "question": "What rules text is printed on Benalish Knight? Return the distinct text as one line.",
+     "evidence": "",
+     "sql": "SELECT DISTINCT c.text FROM cards c WHERE c.name = 'Benalish Knight'",
+     "reference": "SELECT DISTINCT REPLACE(text, CHAR(10), ' ') FROM cards WHERE name = 'Benalish Knight' AND text IS NOT NULL"
+    },
+    {
+     "question": "How many different cards have ever been printed as a release promotion? I just need a single number, covering all printings across the game's entire history with no time restriction. Note that a prerelease printing is a different promotion type and shouldn't be counted as a release promotion.",
+     "evidence": "A release promotion is a promotional printing whose promotion type is 'release'.",
+     "sql": "SELECT COUNT(DISTINCT c.uuid)\nFROM cards c\nWHERE c.isPromo = 1\n  AND c.promoTypes LIKE '%release%'",
+     "reference": "SELECT COUNT(DISTINCT name) AS release_promo_cards FROM cards WHERE REPLACE(promoTypes, 'prerelease', '') LIKE '%release%'"
+    },
+    {
+     "question": "I'm profiling the weak end of the white-bordered printings. How many white-bordered cards have a power less than 3? I just need that single count - only white-bordered cards are in scope, and please don't include anything else in the answer.",
+     "evidence": "Power is a card's combat strength. A card whose power is shown as * has no known power.",
+     "sql": "SELECT COUNT(*)\nFROM cards\nWHERE borderColor = 'white'\n  AND power IS NOT NULL\n  AND power != '*'\n  AND CAST(TRIM(power) AS REAL) < 3",
+     "reference": "SELECT COUNT(*) AS weak_attackers FROM cards WHERE borderColor = 'white' AND power IS NOT NULL AND power <> '*' AND power = CAST(CAST(power AS INTEGER) AS TEXT) AND CAST(power AS INTEGER) < 3"
+    },
+    {
+     "question": "I'm sizing a catalogue page of 2017 sets that were localized for international markets. How many cards were there in total across the Magic: The Gathering sets released in 2017 (between January 1 and December 31, 2017) that have a name in a language other than English? A set counts as localized if i",
+     "evidence": "A foreign-language translation is a set's name rendered in a language other than English (e.g. Chinese Simplified, German, Spanish).",
+     "sql": "SELECT SUM(s.totalSetSize) AS total_cards\nFROM sets s\nJOIN set_translations st ON s.code = st.setCode\nWHERE s.releaseDate >= '2017-01-01'\n  AND s.releaseDate < '2018-01-01'\n  AND st.language != 'English'\n  AND st.translation IS NOT NULL\n  AND st.translation != ''\nGROUP BY s.code\nHAVING COUNT(DISTINCT st.language) > 0",
+     "reference": "SELECT SUM(s.totalSetSize) AS total_cards FROM sets s WHERE s.releaseDate BETWEEN '2017-01-01' AND '2017-12-31' AND EXISTS (SELECT 1 FROM set_translations t WHERE t.setCode = s.code)"
+    },
+    {
+     "question": "Among the Commander-leadable cards that the Card Kingdom catalog lists for both a foil printing and a regular non-foil printing \u2013 cards listed for only one of the two printings don't count \u2013 I want the single most recent card frame year (the latest calendar year among the frame versions), and the co",
+     "evidence": "A card 'may lead a Commander deck' if it can be the deck's commander \u2013 the one card that leads the deck and sets its color identity \u2013 not me",
+     "sql": "WITH commander_cards AS (\n    SELECT \n        c.uuid,\n        c.frameVersion\n    FROM cards c\n    WHERE c.leadershipSkills IS NOT NULL \n      AND c.leadershipSkills != ''\n      AND c.cardKingdomId IS NOT NULL \n      AND c.cardKingdomId != ''\n      AND c.cardKingdomFoilId IS NOT NULL \n      AND c.cardKingdomFoilId != ''\n),\nmax_frame_year AS (\n    SELECT MAX(C",
+     "reference": "WITH cmd AS (SELECT frameVersion, substr(leadershipSkills, instr(leadershipSkills, 'commander')) AS tail FROM cards WHERE cardKingdomId IS NOT NULL AND cardKingdomFoilId IS NOT NULL) SELECT frameVersion AS frame_year, COUNT(*) AS card_count FROM cmd WHERE substr(tail, length('commander') + length('True'), length('True')) = 'True' GROUP BY frameVers"
+    },
+    {
+     "question": "Which card whose original type is 'Creature - Elf' has received the most rulings, and how many rulings has it received? I want the card name and the number of rulings. A card and all of its printings/reprints count as one and the same card. If several cards tie for the most rulings, list every one o",
+     "evidence": "A ruling is an official rules clarification issued for a card, on the date it was issued.",
+     "sql": "SELECT c.name, COUNT(r.id) AS ruling_count\nFROM cards c\nJOIN rulings r ON c.uuid = r.uuid\nWHERE c.originalType = 'Creature - Elf'\nGROUP BY c.id, c.name\nORDER BY ruling_count DESC, c.name ASC",
+     "reference": "WITH elf_cards AS (SELECT DISTINCT name FROM cards WHERE originalType = 'Creature - Elf'), elf_rulings AS (SELECT c.name, r.date, r.text FROM cards c JOIN rulings r ON c.uuid = r.uuid WHERE c.name IN (SELECT name FROM elf_cards) GROUP BY c.name, r.date, r.text), counts AS (SELECT name, COUNT(*) AS ruling_count FROM elf_rulings GROUP BY name) SELECT"
+    },
+    {
+     "question": "I'm cataloguing special-release printings illustrated by Rob Alexander. What is the total converted mana cost across all cards illustrated by Rob Alexander whose original release falls in 2013? Please give me just that total as a single number. By 'released in 2013' I mean the calendar year from 1 J",
+     "evidence": "Converted mana cost: the total numeric mana value of a card, e.g. a card costing {4}{W}{W} has a converted mana cost of 6.",
+     "sql": "SELECT SUM(c.convertedManaCost) AS total_converted_mana_cost\nFROM cards c\nWHERE c.artist = 'Rob Alexander'\n  AND c.originalReleaseDate IS NOT NULL\n  AND c.originalReleaseDate LIKE '2013-%'",
+     "reference": "SELECT SUM(convertedManaCost) AS total_converted_mana_cost FROM cards WHERE artist = 'Rob Alexander' AND substr(originalReleaseDate, 1, 4) = '2013'"
+    },
+    {
+     "question": "I'm building a French-language cube and want some big finishers for it. How many different creature cards with power 10 or greater have at least one printing in a set whose name has a French translation? Please return just that single number. Note: a set qualifies based on its name having a French t",
+     "evidence": "French translation: the set's name as given in French.",
+     "sql": "SELECT COUNT(DISTINCT c.id)\nFROM cards c\nJOIN foreign_data fd ON c.uuid = fd.uuid\nJOIN set_translations st ON s.code = st.setCode\nJOIN sets s ON c.setCode = s.code\nWHERE fd.language = 'French'\n  AND st.language = 'French'\n  AND c.types LIKE 'Creature%'\n  AND CAST(TRIM(c.power) AS INTEGER) >= 10",
+     "reference": "SELECT COUNT(DISTINCT name) AS total_creature_cards FROM cards WHERE CAST(power AS REAL) >= 10 AND types LIKE '%Creature%' AND setCode IN (SELECT setCode FROM set_translations WHERE language = 'French' AND translation IS NOT NULL)"
+    }
+   ]
+  }
+ },
+ "proposal": {
+  "diagnosis": "About half of failures are semantic grain errors: \"different/average X\" answered over rows or ids instead of distinct entities, weighted aggregates over joined duplicates, and unstated extra filters (adding categories the question never asked). The rest are guessed literals: filtering code/status/version/location columns by imagined values, substring matching that hits longer codes, and unprobed padding/casing. Full-query-first calls truncated on complex multi-aggregate questions, while 3-call runs show unprobed guesses.",
+  "policy": {
+   "draft": "Before any SQL, list in one short line: requested output columns in order; every filter/join phrase cited from question or evidence; grain words (different, each, number of, average, distinct). Then at most two tiny probes for real ambiguities only: (a) DISTINCT values of any column you filter by an unseen literal \u2014 check case, padding, delimiters, and longer codes that contain it; (b) identity of a counted entity: GROUP BY its natural name with COUNT(*) \u2014 if one entity spans rows, 'different/same X' means DISTINCT name, 'printing/appearance/row' means rows, and averages must dedupe users/participants first. Then write ONE complete query: exactly the requested columns in order, only cited conditions (drop uncited ones), TRIM+CAST text numerics before comparing, round only as asked. If a list result is empty or tiny, remove the least-cited filter and re-run once.",
+   "schema": "compact",
+   "strategy": "review",
+   "system": "Read-only SQLite with schema already given; each run_sql shows results or a syntax error and warns once about empty rows or a NULL scalar. Budget four run_sql calls before submit: plan briefly (no full query in early calls, keep each call short so it never truncates), probe small, build once, check once. Keep real reasoning on the build and check; never rescan shown schema, never repeat identical SQL, never guess a literal you have not seen.",
+   "verify": "Re-derive the answer shape from the question alone, then compare with your query's returned rows. (1) Columns: count and order match the request, no extras. (2) Grain: re-read each counting word \u2014 averages and counts over entities deduplicate them first; every/each means one row per record. (3) Traceability: list every WHERE/JOIN condition and cite its question or evidence phrase; delete conditions you cannot cite, especially category, type, or NOT NULL additions. (4) Values: filters use probed literals with exact case, padding, and delimiters; text numerics are TRIM+CAST; empty string casts to 0. (5) Sanity: an empty or tiny result on a list question means an over-filter; unprobed NULL means exclude it only if cited. Fix at most one mechanism, output the full corrected query, then submit."
+  },
+  "prediction": "Probing DISTINCT values before filtering and forcing entity-dedup on counting/average questions will cut wrong_value and wrong_row_count failures; the cited-conditions check removes invented filters. Expect correct rate above 0.65 on new problems at about 4 calls average; if grain errors persist, the identity probe rule is falsified and should be revised instead of lengthened."
+ },
+ "usage": {
+  "prompt_tokens": 6721,
+  "completion_tokens": 6291,
+  "cost": 0.0092758537,
+  "seconds": 53.33,
+  "finish_reason": "tool_calls"
+ },
+ "errors": [
+  "'tool_calls'"
+ ]
+}

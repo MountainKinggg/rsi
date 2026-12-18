@@ -1,0 +1,5 @@
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2735,"completion_tokens":5200,"cost":0.0052135,"seconds":162.68,"finish_reason":"length"}}
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2758,"completion_tokens":5200,"cost":0.0052158,"seconds":71.97,"finish_reason":"length"}}
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2777,"completion_tokens":5200,"cost":0.0052177,"seconds":60.64,"finish_reason":"length"}}
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2811,"completion_tokens":5200,"cost":0.0052211,"seconds":45.71,"finish_reason":"length"}}
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2839,"completion_tokens":5200,"cost":0.0052239,"seconds":32.71,"finish_reason":"length"}}

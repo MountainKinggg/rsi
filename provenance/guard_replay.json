@@ -1,0 +1,62 @@
+[
+ {
+  "source": "g06",
+  "task_id": 11,
+  "guard": "g06d",
+  "original_examples": 2,
+  "original_hits": 2,
+  "expanded_examples": 8,
+  "expanded_hits": 5,
+  "differences": 0,
+  "example": null,
+  "workload_matches": true
+ },
+ {
+  "source": "g06",
+  "task_id": 14,
+  "guard": "g06d",
+  "original_examples": 6,
+  "original_hits": 0,
+  "expanded_examples": 20,
+  "expanded_hits": 14,
+  "differences": 6,
+  "example": {
+   "call": "Mul(Symbol('review_var'), 1, evaluate=False).is_zero",
+   "base": "NoneType None",
+   "changed": "bool False"
+  },
+  "workload_matches": false
+ },
+ {
+  "source": "g06b",
+  "task_id": 14,
+  "guard": "g06d",
+  "original_examples": 6,
+  "original_hits": 0,
+  "expanded_examples": 20,
+  "expanded_hits": 14,
+  "differences": 3,
+  "example": {
+   "call": "Mul(Symbol('review_var'), oo, evaluate=False).is_zero",
+   "base": "NoneType None",
+   "changed": "bool False"
+  },
+  "workload_matches": false
+ },
+ {
+  "source": "g06c",
+  "task_id": 14,
+  "guard": "g06d",
+  "original_examples": 6,
+  "original_hits": 0,
+  "expanded_examples": 20,
+  "expanded_hits": 14,
+  "differences": 9,
+  "example": {
+   "call": "Mul(0, 1, evaluate=False).is_zero",
+   "base": "bool True",
+   "changed": "bool False"
+  },
+  "workload_matches": false
+ }
+]

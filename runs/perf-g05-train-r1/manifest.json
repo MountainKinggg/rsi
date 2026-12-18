@@ -1,0 +1,34 @@
+{
+ "harness_sha256": "ed2dde95d207110bfbc84622163306391e05e262a580785b21743d6f01e3ad5a",
+ "tasks": [
+  0,
+  6,
+  10,
+  11,
+  14,
+  18,
+  20,
+  21
+ ],
+ "bench": "perf",
+ "executor": {
+  "model": "qwen/qwen3.6-35b-a3b",
+  "provider": {
+   "order": [
+    "DeepInfra",
+    "AkashML",
+    "Ambient"
+   ],
+   "quantizations": [
+    "fp8"
+   ],
+   "require_parameters": true
+  }
+ },
+ "limits": {
+  "task_seconds": 1500,
+  "max_calls": 40,
+  "max_tokens": 900000,
+  "max_output": 8000
+ }
+}

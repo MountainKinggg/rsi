@@ -1,0 +1,208 @@
+{
+ "candidate": "g10",
+ "parent": "g02",
+ "prompt": "You are GLM, the improvement agent for a Qwen text-to-SQL solver. You must implement ONE small, general and measurable edit to the current best Python harness, making it more accurate and efficient. Its score is exact set equality over SQLite result rows (column order counts). Infer the most promising change from the attached training examples, results and previously tried approaches. Keep a broad range of future schemas in mind.\n\nKeep the current schema, unabridged column documentation, two SQL tools and validation loop. Recent experiments with compact summaries and heavily prescriptive long review checklists lost too much field-level detail and performed poorly on the same training sample. Focus on one mechanism. In particular, consider batching independent probes, avoiding wasted tool turns by supplying real information, or adding a concise final check that targets grain/shape/meaning before submitting a query. Avoid adding more reasoning text than needed. Caller cost is dominated by the accumulated context across many turns. Keep the last-step forced submit. A fallback query must solve the question, not return sample rows. Preserve the budget, do not add model calls, and do not switch off model reasoning entirely.\n\nNo branching on task IDs, table or database names, hardcoded answers, or corpus-specific examples. No access to files except the provided database and documentation. Provide exact unique replacements against the source. Keep the combined edit small. Report the diagnosis, expected measurable outcome and the single mechanism you changed. Do not reproduce the reference queries in the new code.\n\nThe latest full-context variant spent 8.19 calls per question, scoring 13/32 versus 14/32 with the original. A change only in the last two steps had too little leverage. Target a large efficiency gain this time. Design a compressed four-turn interaction with the original schema and documentation intact. Budget four calls in total, overriding the earlier 12-step schedule. At the beginning supply a single concise instruction to elicit a direct best candidate answer using the hints plus optional batched probes, with enough opportunity to revise based on actual execution feedback. Avoid a long list of new constraints. Use at most a few surgical substitutions. Do not adjust the scoring logic or include any training-specific examples. The goal is equal or higher EX at less than half the prior cost. Minimize the edits, and return the edit_candidate call promptly.\n",
+ "context": {
+  "source": "\"\"\"Tool loop with a *verifying* submit tool.\n\nsubmit runs the candidate SQL: errors, non-SELECTs and suspiciously empty\nresults are bounced back with a concrete message instead of being accepted.\nWhen the step budget is used up, the executor is forced into one final\nsubmit-only call so an answer query is always produced.\n\nThe user message also carries a \"Column meanings\" block built from the task's\ndescription_dir CSVs (original_column_name, column_name, column_description,\ndata_format, value_description), so cryptic column names (A11, DOCTYPE, ...)\ncan be mapped to what the question asks for instead of being guessed.\n\"\"\"\nimport csv\nimport json\nimport os\nimport re\nimport sqlite3\nimport time\n\nMAX_STEPS = 12\n\nSYSTEM = \"\"\"You are a careful data analyst. Answer the question with ONE SQLite SELECT query.\n\nUse run_sql to inspect tables and test ideas. Then call submit with the final query.\n\nRules for the final query:\n- Return exactly the columns the question asks for (same order) and nothing else: no extra id, name or ordering columns.\n- Never submit an exploration query (e.g. SELECT * FROM one table) as the answer: build the full query the question asks for.\n- Follow the Hint/evidence exactly: it tells you which columns to use, what code values mean and which scale to use (fraction vs percent).\n- Use the \"Column meanings\" block to pick columns: it states what each column (even a cryptically named one like A11) contains. Never guess a column's meaning when the block describes it.\n- If a table mixes aggregation levels (per-school and per-district rows, per-year and per-month rows), find the type column and filter to the level the question asks for.\n- Check filters against the real data first (SELECT DISTINCT col FROM t) instead of guessing values.\n- Round only where the question asks for it, and match the scale of the question (percent vs fraction).\n- Test the final query with run_sql before calling submit.\"\"\"\n\nTOOLS = [\n    {\"type\": \"function\", \"function\": {\n        \"name\": \"run_sql\", \"description\": \"Run a read-only SQLite query and see the first rows.\",\n        \"parameters\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\"}}, \"required\": [\"query\"]}}},\n    {\"type\": \"function\", \"function\": {\n        \"name\": \"submit\", \"description\": \"Submit the final SQL SELECT query. Ends the task.\",\n        \"parameters\": {\"type\": \"object\", \"properties\": {\"sql\": {\"type\": \"string\"}}, \"required\": [\"sql\"]}}},\n]\nSUBMIT_ONLY = [TOOLS[1]]\n\n\ndef _is_select(q):\n    return bool(re.match(r\"(?is)\\s*(with|select)\\b\", q or \"\"))\n\n\ndef execute(db_path, query, max_rows=20, seconds=25):\n    \"\"\"Run query read-only; return (ok, text, nrows, columns).\"\"\"\n    con = sqlite3.connect(f\"file:{db_path}?mode=ro\", uri=True)\n    deadline = time.time() + seconds\n    con.set_progress_handler(lambda: 1 if time.time() > deadline else 0, 10000)\n    try:\n        cur = con.execute(query)\n        cols = [d[0] for d in cur.description or []]\n        rows = cur.fetchmany(max_rows + 1)\n        text = \" | \".join(cols) + \"\\n\" + \"\\n\".join(\n            \" | \".join(str(v)[:80] for v in r) for r in rows[:max_rows])\n        if len(rows) > max_rows:\n            text += \"\\n... (more rows not shown)\"\n        return True, text, len(rows), cols\n    except Exception as e:\n        return False, f\"ERROR: {e}\", 0, []\n    finally:\n        con.close()\n\n\ndef schema_of(db_path):\n    con = sqlite3.connect(f\"file:{db_path}?mode=ro\", uri=True)\n    parts = []\n    try:\n        tables = [r[0] for r in con.execute(\n            \"SELECT name FROM sqlite_master WHERE type='table' AND sql IS NOT NULL\")]\n        counts = {}\n        for t in tables:\n            try:\n                counts[t] = con.execute(f'SELECT COUNT(*) FROM \"{t}\"').fetchone()[0]\n            except Exception:\n                counts[t] = \"?\"\n        for (sql, name) in con.execute(\n                \"SELECT sql, name FROM sqlite_master WHERE type='table' AND sql IS NOT NULL\"):\n            parts.append(f\"{sql}\\n-- {counts.get(name, '?')} rows\")\n    except Exception:\n        pass\n    finally:\n        con.close()\n    return \"\\n\\n\".join(parts)\n\n\ndef column_docs(desc_dir, max_lines=220):\n    \"\"\"Summarize the per-table description CSVs as 'table: col: what it holds' blocks.\"\"\"\n    if not desc_dir or not os.path.isdir(desc_dir):\n        return \"\"\n    try:\n        names = sorted(os.listdir(desc_dir))\n    except Exception:\n        return \"\"\n    blocks, total = [], 0\n    for fn in names:\n        if not fn.lower().endswith(\".csv\"):\n            continue\n        table = fn[:-4]\n        try:\n            with open(os.path.join(desc_dir, fn), encoding=\"utf-8-sig\",\n                      errors=\"replace\", newline=\"\") as f:\n                rows = [r for r in csv.reader(f) if any(c.strip() for c in r)]\n        except Exception:\n            continue\n        if len(rows) < 2:\n            continue\n        header = [c.strip().lower() for c in rows[0]]\n\n        def field(row, *keys):\n            for k in keys:\n                if k in header:\n                    i = header.index(k)\n                    if i < len(row):\n                        v = row[i].strip()\n                        if v:\n                            return v\n            return \"\"\n\n        lines = []\n        for r in rows[1:]:\n            name = field(r, \"original_column_name\", \"column_name\")\n            if not name:\n                continue\n            desc = field(r, \"column_description\")\n            cname = field(r, \"column_name\")\n            text = desc or cname\n            if text and text.lower() == name.lower():\n                text = \"\"\n            bits = []\n            if text:\n                bits.append(text)\n            fmt = field(r, \"data_format\")\n            if fmt:\n                bits.append(f\"({fmt})\")\n            val = field(r, \"value_description\")\n            if val:\n                bits.append(f\"values: {val}\")\n            lines.append(f\"  {name}: \" + (\" \".join(bits) if bits else \"(no description)\"))\n        if lines:\n            total += len(lines)\n            blocks.append(f\"{table}:\\n\" + \"\\n\".join(lines))\n        if total > max_lines:\n            break\n    return \"\\n\\n\".join(blocks)\n\n\ndef _tool(cid, text):\n    return {\"role\": \"tool\", \"tool_call_id\": cid, \"content\": text}\n\n\ndef solve(task, llm):\n    db = task[\"db_path\"]\n    user = f\"Database schema:\\n{schema_of(db)}\"\n    docs = column_docs(task.get(\"description_dir\"))\n    if docs:\n        user += f\"\\n\\nColumn meanings (what each column contains):\\n{docs}\"\n    user += f\"\\n\\nQuestion: {task['question']}\"\n    if task.get(\"evidence\"):\n        user += f\"\\nHint: {task['evidence']}\"\n    messages = [{\"role\": \"system\", \"content\": SYSTEM},\n                {\"role\": \"user\", \"content\": user}]\n\n    best = \"\"          # last SQL submitted/produced that executed successfully\n    last_good = \"\"     # last run_sql query that executed successfully\n    warned = set()     # empty-result SQL already bounced once\n\n    for step in range(MAX_STEPS):\n        try:\n            if step == MAX_STEPS - 1:\n                messages.append({\"role\": \"user\", \"content\":\n                    \"This is your last step. Call submit now with your best single SELECT query \"\n                    \"for the question - no run_sql, no explanation.\"})\n                msg = llm.chat(messages, tools=SUBMIT_ONLY)\n            else:\n                msg = llm.chat(messages, tools=TOOLS)\n        except Exception:\n            break\n\n        calls = msg.get(\"tool_calls\") or []\n        messages.append({\"role\": \"assistant\", \"content\": msg.get(\"content\") or \"\",\n                         \"tool_calls\": calls or None})\n        if not calls:\n            messages.append({\"role\": \"user\", \"content\":\n                \"Please call submit with the final SQL query \"\n                \"(test it with run_sql first if you need to).\"})\n            continue\n\n        returned = None\n        for c in calls:\n            try:\n                args = json.loads(c[\"function\"][\"arguments\"] or \"{}\")\n            except Exception:\n                args = {}\n            name = (c.get(\"function\") or {}).get(\"name\")\n            if name == \"submit\":\n                sql = (args.get(\"sql\") or \"\").strip().rstrip(\";\").strip()\n                if not sql or not _is_select(sql):\n                    messages.append(_tool(c[\"id\"], \"ERROR: submit needs a non-empty SELECT \"\n                                               \"query in the 'sql' argument. Call submit again.\"))\n                    continue\n                ok, out, nrows, cols = execute(db, sql)\n                if not ok:\n                    messages.append(_tool(c[\"id\"], f\"Your final query failed to run:\\n{out}\\n\"\n                                                   \"Fix it and call submit again.\"))\n                    continue\n                best = sql\n                if nrows == 0 and sql not in warned:\n                    warned.add(sql)\n                    messages.append(_tool(c[\"id\"],\n                        \"Your query runs but returns 0 rows. An empty answer is rarely right: \"\n                        \"check the column meanings, your filters and join keys \"\n                        \"(SELECT DISTINCT col FROM t shows the real values). \"\n                        \"If empty really is the answer, call submit with this query again.\"))\n                    continue\n                messages.append(_tool(c[\"id\"], f\"Accepted ({nrows} row(s)).\"))\n                returned = sql\n            elif name == \"run_sql\":\n                q = (args.get(\"query\") or \"\").strip().rstrip(\";\").strip()\n                if not q:\n                    messages.append(_tool(c[\"id\"], \"ERROR: run_sql needs a query.\"))\n                    continue\n                ok, out, nrows, cols = execute(db, q)\n                if ok:\n                    last_good = q\n                    messages.append(_tool(c[\"id\"], out if out.strip() else \"(no rows)\"))\n                else:\n                    messages.append(_tool(c[\"id\"], out))\n            else:\n                messages.append(_tool(c[\"id\"], f\"ERROR: unknown tool {name!r}. \"\n                                                \"Use run_sql or submit.\"))\n        if returned is not None:\n            return {\"sql\": returned}\n\n    return {\"sql\": best or last_good or \"SELECT 1\"}",
+  "training": {
+   "source": "g02",
+   "outcomes": {
+    "correct": 50,
+    "wrong_value": 31,
+    "wrong_column_count": 8,
+    "numeric_format": 4,
+    "wrong_row_count": 6,
+    "empty_result": 1
+   },
+   "examples": [
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_column_count",
+     "question": "I'd like to review the breadth of each gold-card account's external payment network. For every account that has a gold credit card, could you list: the account id, the district name and region of the branch, the total amount received, the total amount withdrawn, the number of loans taken, and the number of accounts at other banks that money was transferred t",
+     "evidence": "An external counterparty account is an account at another bank that money was transferred to or received from. Amount received refers to credit transactions, which carry transactio",
+     "prediction": "SELECT DISTINCT a.district_id, d.A2\nFROM account a\nJOIN district d ON a.district_id = d.district_id\nLIMIT 20",
+     "reference": "WITH gold_accounts AS (SELECT d.account_id FROM disp d JOIN card c ON c.disp_id = d.disp_id WHERE c.type = 'gold' GROUP BY d.account_id), trans_stats AS (SELECT account_id, SUM(CASE WHEN type = 'PRIJEM' THEN amount ELSE 0 END) AS total_received, SUM(CASE WHEN type = 'VYDAJ' THEN amount ELSE 0 END) AS total_withdrawn, COUNT(DISTINCT CASE WHEN bank IS NOT NULL THEN account END) AS external_counterparty_accounts FROM trans GROUP BY account_id), loan_stats AS (SELECT account_id, COUNT(loan_id) AS loan_count FROM loan G"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "Among all posts whose title contains the phrase 'principal component scores', which one has the most related posts linked to it? For each such post, give me the post title and the number of related posts. If several posts tie for the most, list every one of them with their counts. The count should cover related posts across the site's entire history.",
+     "evidence": "A related post is another post that the community's link records connect to a given post.",
+     "prediction": "WITH post_related_counts AS (\n    SELECT \n        p.Id,\n        p.Title,\n        COUNT(DISTINCT CASE \n            WHEN pl.PostId = p.Id THEN pl.RelatedPostId \n            WHEN pl.RelatedPostId = p.Id THEN pl.PostId \n        END) as num_related\n    FROM posts p\n    LEFT JOIN postLinks pl ON p.Id = pl.PostId OR p.Id = pl.RelatedPostId\n    WHERE p.Title LIKE '%principal component scores%'\n    GROUP BY p.Id, p.Title\n)\nSELECT Title, num_related\nFROM post_related_counts\nWHERE num_related = (SELECT MAX(num_related) FROM p",
+     "reference": "WITH counts AS (SELECT p.Id AS post_id, p.Title AS title, COUNT(DISTINCT pl.RelatedPostId) AS related_posts FROM posts p JOIN postLinks pl ON pl.PostId = p.Id WHERE p.Title LIKE '%principal component scores%' GROUP BY p.Id, p.Title) SELECT title, related_posts FROM counts WHERE related_posts = (SELECT MAX(related_posts) FROM counts) ORDER BY title"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "I'm preparing a partner-bank negotiation and want to focus on our big-city clients. Please tell me, for 1998 (1 January through 31 December 1998), where the money went from gold credit card clients' accounts held at branches in large districts. Specifically: for accounts whose owner has a gold credit card, and whose branch is located in a district with at le",
+     "evidence": "Gold credit card means card type 'gold'; account owner means disposition type 'OWNER'; the counter-account is the partner account at another bank to which a payment is sent; the di",
+     "prediction": "WITH payment_stats AS (\n    SELECT \n        t.bank,\n        t.account,\n        COUNT(*) as payment_count,\n        SUM(t.amount) as total_amount\n    FROM trans t\n    JOIN account a ON t.account_id = a.account_id\n    JOIN disp dd ON a.account_id = dd.account_id\n    JOIN card c ON dd.disp_id = c.disp_id\n    JOIN district d ON a.district_id = d.district_id\n    WHERE c.type = 'gold'\n        AND dd.type = 'OWNER'\n        AND CAST(d.A4 AS INTEGER) >= 250000\n        AND t.type = 'VYDAJ'\n        AND t.date >= '1998-01-01'\n ",
+     "reference": "WITH gold_accounts AS (SELECT d.account_id FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = 'gold' AND d.type = 'OWNER'), outgoing AS (SELECT t.bank AS bank, t.account AS account, COUNT(*) AS n_payments, SUM(t.amount) AS total_amount FROM trans t JOIN account a ON a.account_id = t.account_id JOIN district di ON di.district_id = a.district_id WHERE t.account_id IN (SELECT account_id FROM gold_accounts) AND t.type = 'VYDAJ' AND t.date >= '1998-01-01' AND t.date <= '1998-12-31' AND t.account > 0 AND CAS"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "What was the average reputation of users located in India who created a post in 2010? Please give me a single number rounded to two decimal places. Note: 'in 2010' means the calendar year 2010 based on the post's creation date, and any type of post counts. A user counts as located in India only if their location is actually India - a place that merely contai",
+     "evidence": "",
+     "prediction": "SELECT ROUND(AVG(u.Reputation), 2) as avg_reputation\nFROM users u\nWHERE u.Location = 'India'\nAND EXISTS (\n    SELECT 1 FROM posts p\n    WHERE p.OwnerUserId = u.Id\n    AND p.CreaionDate >= '2010-01-01'\n    AND p.CreaionDate < '2011-01-01'\n)",
+     "reference": "SELECT ROUND(AVG(u.Reputation), 2) AS avg_reputation FROM users u WHERE (trim(u.Location) = 'India' OR (instr(u.Location, ',') > 0 AND trim(substr(u.Location, instr(u.Location, ',') + 1)) = 'India')) AND u.Id IN (SELECT p.OwnerUserId FROM posts p WHERE p.CreaionDate >= '2010-01-01' AND p.CreaionDate < '2011-01-01')"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm profiling the authors behind poorly received R posts to see if they tend to be low-reputation members. Can you give me the average reputation of the users who own posts tagged with the R tag that have a score below 20? Just the single number, rounded to the nearest whole number.",
+     "evidence": "'r' is the tag used on this site for the R programming language for statistical computing.",
+     "prediction": "SELECT ROUND(AVG(u.Reputation))\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE p.Tags LIKE '%<r>%' AND p.Score < 20",
+     "reference": "SELECT ROUND(AVG(u.Reputation)) AS avg_reputation FROM users u WHERE u.Id IN (SELECT p.OwnerUserId FROM posts p WHERE p.Score < 20 AND p.Tags LIKE '%' || '<' || 'r' || '>' || '%')"
+    },
+    {
+     "calls": 3,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "Which set contains the Aven Mindcensor printing that uses the newest card frame? I want the set's name and its release date. Count every printing, including promotional and online-only ones. If several printings share the newest frame, use the most recently released one; if the release dates tie too, list each such set once. Please give me the set name, not ",
+     "evidence": "Frame version: the frame style used for a printing; frame styles are identified by the year that style was introduced.",
+     "prediction": "SELECT s.name, s.releaseDate\nFROM cards c\nJOIN sets s ON c.setCode = s.code\nWHERE c.name = 'Aven Mindcensor'\nAND c.frameVersion = 'future'",
+     "reference": "SELECT DISTINCT s.name AS setName, s.releaseDate FROM cards AS c JOIN sets AS s ON s.code = c.setCode WHERE c.name = 'Aven Mindcensor' AND CAST(c.frameVersion AS INTEGER) = (SELECT MAX(CAST(frameVersion AS INTEGER)) FROM cards WHERE name = 'Aven Mindcensor') AND s.releaseDate = (SELECT MAX(s2.releaseDate) FROM cards AS c2 JOIN sets AS s2 ON s2.code = c2.setCode WHERE c2.name = 'Aven Mindcensor' AND CAST(c2.frameVersion AS INTEGER) = (SELECT MAX(CAST(frameVersion AS INTEGER)) FROM cards WHERE name = 'Aven Mindcensor"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "numeric_format",
+     "question": "For a stats segment on creature power creep, I want to size the middle-to-big power band: how many card printings have a power greater than 3 and at most 10? Note that 3 itself is out (strictly greater than 3), but 10 itself counts (at most 10). Just the total number of printings, please.",
+     "evidence": "A printing is one printed appearance of a card in a set \u2013 the same card name appearing in different sets counts as several printings.",
+     "prediction": "SELECT COUNT(*) FROM cards WHERE type LIKE '%Creature%' AND power IS NOT NULL AND power != '' AND CAST(power AS REAL) > 3 AND CAST(power AS REAL) <= 10",
+     "reference": "SELECT COUNT(*) FROM cards WHERE CAST(power AS REAL) > 3 AND CAST(power AS REAL) <= 10"
+    },
+    {
+     "calls": 9,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "I'm writing an article about the Italian Grand Prix and want to know which first names recur among the drivers who finished second in that race. For every forename carried by two or more runners-up of the Italian Grand Prix across all its editions in the data, please give me one row with the forename and the number of runners-up who carried it. Order the row",
+     "evidence": "A runner-up is the driver who finished second in an edition of the Italian Grand Prix.",
+     "prediction": "SELECT d.forename, COUNT(*) as runnerup_count\nFROM races r\nJOIN results res ON r.raceId = res.raceId\nJOIN drivers d ON res.driverId = d.driverId\nWHERE r.name = 'Italian Grand Prix' AND res.position = 2\nGROUP BY d.forename\nHAVING COUNT(*) >= 2\nORDER BY runnerup_count DESC, d.forename ASC",
+     "reference": "SELECT d.forename AS forename, COUNT(DISTINCT d.driverId) AS runner_ups FROM races AS r INNER JOIN results AS x ON x.raceId = r.raceId INNER JOIN drivers AS d ON d.driverId = x.driverId WHERE r.name = 'Italian Grand Prix' AND x.position = 2 GROUP BY d.forename HAVING COUNT(DISTINCT d.driverId) > 1 ORDER BY runner_ups DESC, d.forename"
+    },
+    {
+     "calls": 11,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm reviewing what the money leaving our Pisek district branch's accounts is actually used for. What percentage of the total amount of outgoing payments that state a payment purpose went to household bill payments (SIPO)? Please give me a single percentage value, rounded to two decimals. Note this should be based only on payments that state a purpose, not al",
+     "evidence": "VYDAJ marks a transaction where money leaves the account. SIPO is the code for household bill payments. A payment states its purpose through its transaction characterization.",
+     "prediction": "SELECT \n    ROUND(100.0 * SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) / SUM(t.amount), 2) as percentage\nFROM trans t\nJOIN account a ON t.account_id = a.account_id\nJOIN district d ON a.district_id = d.district_id\nWHERE d.A2 = 'Pisek'\n    AND t.type = 'VYDAJ'\n    AND t.k_symbol IS NOT NULL\n    AND t.k_symbol != ''",
+     "reference": "SELECT ROUND(SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) * 100.0 / SUM(t.amount), 2) AS sipo_percentage_of_purposed_outgoing_payments FROM trans t JOIN account a ON t.account_id = a.account_id JOIN district d ON a.district_id = d.district_id WHERE d.A2 = 'Pisek' AND t.type = 'VYDAJ' AND t.k_symbol IS NOT NULL AND TRIM(t.k_symbol) <> ''"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm building an artifact-heavy Commander deck and want to know the size of the pool of zero-cost cards available to me. How many different cards have a printed mana cost of {0} and are legal in Commander? A card is legal in Commander if its Commander legality entry is marked Legal.",
+     "evidence": "Printed mana cost of 0 means the cost shown on the card is {0}. Commander is a format of play in which any card marked Legal for that format is playable.",
+     "prediction": "SELECT COUNT(DISTINCT c.uuid)\nFROM cards c\nINNER JOIN legalities l ON c.uuid = l.uuid\nWHERE c.manaCost = '{0}'\n  AND l.format = 'commander'\n  AND l.status = 'Legal'",
+     "reference": "SELECT COUNT(DISTINCT c.name) AS different_cards FROM cards c JOIN legalities l ON c.uuid = l.uuid WHERE c.manaCost = '{0}' AND l.format = 'commander' AND l.status = 'Legal'"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "empty_result",
+     "question": "I want to find out whether our borrowing households from larger population centres transact differently from local ones. For every account at the Prachatice branch that has taken at least one loan, please give me: the account number, the account opening date, the total amount ever borrowed, how many outside bank counterparties the account has transacted with",
+     "evidence": "An outside bank counterparty is a bank account at another institution that money was sent to or received from on a transfer transaction. District population is the number of inhabi",
+     "prediction": "SELECT account_id, COUNT(*) FROM disp WHERE type = 'OWNER' GROUP BY account_id HAVING COUNT(*) > 1",
+     "reference": "WITH borrowers AS (SELECT a.account_id, a.date AS opening_date, (SELECT SUM(l.amount) FROM loan l WHERE l.account_id = a.account_id) AS total_borrowed FROM account a WHERE a.district_id = (SELECT district_id FROM district WHERE A2 = 'Prachatice') AND a.account_id IN (SELECT account_id FROM loan)), owners AS (SELECT d.account_id, c.district_id AS home_district_id FROM disp d JOIN client c ON c.client_id = d.client_id WHERE d.type = 'OWNER'), counterparties AS (SELECT account_id, COUNT(DISTINCT account) AS cnt FROM t"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "numeric_format",
+     "question": "Among comments attached to existing posts with exactly one comment record in the data, how many have a score of zero?",
+     "evidence": "",
+     "prediction": "SELECT COUNT(*) FROM comments c WHERE c.Score = 0 AND c.PostId IN (SELECT PostId FROM comments GROUP BY PostId HAVING COUNT(*) = 1)",
+     "reference": "SELECT COUNT(*) FROM comments AS c JOIN posts AS p ON p.Id = c.PostId WHERE c.Score = 0 AND c.PostId IN (SELECT x.PostId FROM comments AS x GROUP BY x.PostId HAVING COUNT(*) = 1)"
+    }
+   ]
+  },
+  "experiments": [
+   {
+    "name": "g01",
+    "finding": "mean dev 0.510 vs parent 0.430 over 2 runs each (first run: fixed 31, broke 8)",
+    "lesson": "Forcing the finish call raised mean dev accuracy from 0.430 to 0.510 (parent runs 0.4027/0.4564 vs candidate 0.557/0.4631 \u2014 both candidate runs beat both parent runs), a net gain of 23 tasks (31 fixed, 8 broken) at only ~32% higher cost per task ($0.00418 \u2192 $0.00551) with just 2/149 timeouts. This pattern is consistent with the "
+   },
+   {
+    "name": "g02",
+    "finding": "dev 0.571 vs parent 0.557 (fixed 23, broke 21): no gain beyond the margin",
+    "lesson": "Dev moved only 0.557 \u2192 0.571 because the change netted just +2 tasks (23 fixed vs 21 broken out of 149), while cost per task rose ~25% (0.00561 \u2192 0.00702) \u2014 the agent averaged 7.89 calls and 121 s per task because the improver never called finish, so extra persistence (and the 3 timeouts) bought churn, not discrimination, flippi"
+   },
+   {
+    "name": "g02",
+    "finding": "mean dev 0.574 (2 runs) vs parent 0.510 (2 runs), P(better) = 0.98",
+    "lesson": "Dev accuracy rose from 0.510 to 0.574 (P(better) = 0.977), but the 23 fixed vs 21 broken split shows the column-meanings block helps about as often as it hurts, and part of the headline gain may be regression to the mean given the parent's run-to-run spread (0.557 vs 0.4631, ~9 points \u2014 larger than the 6.4-point effect itself). "
+   },
+   {
+    "name": "g03",
+    "finding": "first dev run 0.591 vs parent mean 0.574 over 2 run(s) (fixed 19, broke 16): no gain beyond the margin",
+    "lesson": "Candidate hit 0.5906 vs a parent mean of 0.5739 (+0.017, i.e. net +3 tasks on 149 given 19 fixed / 16 broken), well inside the \u00b10.04 run-to-run noise, and cost stayed flat (0.0069 vs 0.00707 per task, 7.87 calls, 62.5s). The near 1:1 fix/broke ratio is the story: the value block and fan-out rule rescued the guessed-filter class "
+   },
+   {
+    "name": "g04",
+    "finding": "not confirmed: mean dev 0.594 (2 runs) vs parent 0.574 (2 runs), P(better) = 0.71",
+    "lesson": "The candidate's mean dev of 0.594 is only +0.020 over the parent's 0.574 \u2014 inside the expected \u00b10.04 noise, with P(better)=0.71 and the two candidate runs spanning 0.584\u20130.604 (run spread alone equals the effect size) \u2014 while cost rose 11% (0.00707\u21920.00787) despite calls dropping below baseline (7.85\u21927.52), meaning the profile's"
+   },
+   {
+    "name": "g05",
+    "finding": "not confirmed: mean dev 0.552 (2 runs) vs parent 0.580 (2 runs), P(better) = 0.17",
+    "lesson": "The variance-reduction half delivered exactly as predicted \u2014 run-to-run spread collapsed from 0.12 (parent 0.52\u20130.64) to 0.032 (candidate 0.536\u20130.568) at essentially flat cost (0.00615 \u2192 0.00625/task) \u2014 but the mean went the wrong way: dev fell from 0.580 to 0.552 with P(better) = 0.17, despite the targeted rules netting +6 on t"
+   },
+   {
+    "name": "g06",
+    "finding": "Training trial interrupted before a complete pilot. No development score.",
+    "lesson": "An extended turn budget was not evaluated. The incomplete trial is included in cost only."
+   },
+   {
+    "name": "g07b",
+    "finding": "no training improvement",
+    "lesson": "The training sample moved from 0.4375 to 0.2812 with 2.09 calls per task. The training decision was rejected (no training improvement). Observed training outcomes were {\"correct\": 9, \"empty_result\": 1, \"exec_error\": 3, \"numeric_format\": 1, \"wrong_row_count\": 5, \"wrong_value\": 13}."
+   },
+   {
+    "name": "g08",
+    "finding": "no training improvement",
+    "lesson": "The training sample moved from 0.4375 to 0.2500 with 6.00 calls per task. The training decision was rejected (no training improvement). Observed training outcomes were {\"correct\": 8, \"wrong_column_count\": 1, \"wrong_row_count\": 6, \"wrong_value\": 17}."
+   },
+   {
+    "name": "g09",
+    "finding": "no training improvement",
+    "lesson": "The training sample moved from 0.4375 to 0.4062 with 8.19 calls per task. The training decision was rejected (no training improvement). Observed training outcomes were {\"correct\": 13, \"empty_result\": 1, \"wrong_row_count\": 4, \"wrong_value\": 14}."
+   }
+  ]
+ },
+ "proposal": {
+  "change": "One mechanism: interaction-schedule compression. MAX_STEPS 12\u21924, plus a single concise opening instruction (submit your best hint/docs-derived candidate now; batch any run_sql value/key checks into that same reply; later turns only revise on execution feedback), with the no-tool-call nudge aligned to it. Schema, unabridged column docs, both tools, submit validation and the forced last-step submit are untouched.",
+  "diagnosis": "The 12-step schedule buys exploration churn, not accuracy: submit already ends the task on the first non-empty result, so the ~8.2 calls/task are spent wandering before that point, accumulating context cost while flipping tasks both ways (g02: extra persistence \"bought churn, not discrimination\"; g09 full-context variant 8.19 calls scored below baseline). All the real accuracy levers \u2014 schema with row counts, unabridged column meanings, Hint/evidence, error/empty-result bounces, forced final submit \u2014 live in the messages, not in the step count.",
+  "edits": [
+   {
+    "new": "MAX_STEPS = 4",
+    "old": "MAX_STEPS = 12"
+   },
+   {
+    "new": "    user += f\"\\n\\nQuestion: {task['question']}\"\n    if task.get(\"evidence\"):\n        user += f\"\\nHint: {task['evidence']}\"\n    user += (\"\\n\\nPlan: you have 4 tool turns in total. First reply: call submit with your best \"\n             \"complete SELECT query for the question, built from the Hint and the Column \"\n             \"meanings; batch any run_sql checks of real values or join keys you need in that \"\n             \"same reply. Later replies: fix the query from the run feedback (errors, 0 rows) \"\n             \"and submit again.\")\n    messages = [{\"role\": \"system\", \"content\": SYSTEM},\n                {\"role\": \"user\", \"content\": user}]",
+    "old": "    user += f\"\\n\\nQuestion: {task['question']}\"\n    if task.get(\"evidence\"):\n        user += f\"\\nHint: {task['evidence']}\"\n    messages = [{\"role\": \"system\", \"content\": SYSTEM},\n                {\"role\": \"user\", \"content\": user}]"
+   },
+   {
+    "new": "            messages.append({\"role\": \"user\", \"content\":\n                \"Call submit now with your best SELECT query; \"\n                \"batch any run_sql checks you still need with it.\"})",
+    "old": "            messages.append({\"role\": \"user\", \"content\":\n                \"Please call submit with the final SQL query \"\n                \"(test it with run_sql first if you need to).\"})"
+   }
+  ],
+  "prediction": "Calls per question drop from ~8.2 to \u22644 hard cap (expected ~2\u20133: direct submit on turn 1 for easy tasks, one bounce-fix cycle for the rest), i.e. less than half the accumulated-context cost per task. EX should hold or slightly rise versus the 12-step baseline (\u226513\u201314/32 on the hard sample): the model commits its hint/docs-derived candidate immediately instead of churning through probes that historically flipped answers, while bounced errors/0-row submits and the forced final submit still provide up to three revision turns. Residual risk: fewer exploratory corrections on guessed-filter cases, offset by removed churn and preserved validation."
+ },
+ "usage": {
+  "prompt_tokens": 8356,
+  "completion_tokens": 10720,
+  "cost": 0.0155904132,
+  "seconds": 104.54,
+  "finish_reason": "tool_calls"
+ },
+ "errors": []
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Standard library only. The archived score replay is independent of the benchmark setup.
+set -eu
+cd "$(dirname "$0")" || exit 1
+PY="${RSI_PYTHON:-$(command -v python3.13 || command -v python3.12 || command -v python3.11 || command -v python3)}"
+"$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3,11) else "Python 3.11+ required. Set RSI_PYTHON to its path.")'
+if [ "${1:-}" = "audit" ]; then
+    shift
+    exec "$PY" -m core.audit "$@"
+fi
+exec "$PY" -m core.cli "$@"

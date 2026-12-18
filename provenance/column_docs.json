@@ -1,0 +1,120 @@
+{
+ "california_schools": {
+  "split": "test_seen",
+  "sha256": "b06f8b5a000ff6e2a10c83e924e15ccec09e5234f3a4f1e8833d3bb6fa44e14c",
+  "characters": 13460,
+  "counts": {
+   "listed": 89,
+   "type_only": 32,
+   "more_than_type": 57
+  },
+  "verified_attempts": 54
+ },
+ "card_games": {
+  "split": "test_seen",
+  "sha256": "a7cbedddb5eb3c17b63dffdffb16b66b636b44590a61abebaeb6fbe0c52cdb47",
+  "characters": 11883,
+  "counts": {
+   "listed": 115,
+   "more_than_type": 110,
+   "type_only": 5
+  },
+  "verified_attempts": 78
+ },
+ "codebase_community": {
+  "split": "test_seen",
+  "sha256": "b30ca73ed942c753addfbc6cfaf2c462aa02c3be0d1688d77299a22ccf5dbf99",
+  "characters": 4386,
+  "counts": {
+   "listed": 71,
+   "more_than_type": 71
+  },
+  "verified_attempts": 36
+ },
+ "debit_card_specializing": {
+  "split": "test_seen",
+  "sha256": "d6eff57e14a91a8321134ade55dae2069658c14a1f9b6e326994d059ae6e7e10",
+  "characters": 729,
+  "counts": {
+   "listed": 21,
+   "more_than_type": 13,
+   "type_only": 8
+  },
+  "verified_attempts": 15
+ },
+ "financial": {
+  "split": "test_seen",
+  "sha256": "95fe0b34bb7f3e53c509f5d716ed494a075a8641941a979a7d42072e33dc02f2",
+  "characters": 3752,
+  "counts": {
+   "listed": 55,
+   "more_than_type": 54,
+   "type_only": 1
+  },
+  "verified_attempts": 51
+ },
+ "formula_1": {
+  "split": "test_seen",
+  "sha256": "2f1873abf098ac22e01fd954932493052cfd3a4a995a0ffb3b0699def9b45cfa",
+  "characters": 6768,
+  "counts": {
+   "listed": 95,
+   "more_than_type": 79,
+   "type_only": 16
+  },
+  "verified_attempts": 63
+ },
+ "superhero": {
+  "split": "test_seen",
+  "sha256": "c82c5323257ff94794756ca380eb03db97923dd8373be18c5006b2be18f74160",
+  "characters": 4331,
+  "counts": {
+   "listed": 31,
+   "more_than_type": 31
+  },
+  "verified_attempts": 57
+ },
+ "thrombosis_prediction": {
+  "split": "test_seen",
+  "sha256": "2a0ed826ea3968a0e12a54e77f5739b5b7a99ca5719015e27728e356105a27c4",
+  "characters": 4907,
+  "counts": {
+   "listed": 64,
+   "more_than_type": 59,
+   "type_only": 2,
+   "blank": 3
+  },
+  "verified_attempts": 96
+ },
+ "european_football_2": {
+  "split": "test_unseen",
+  "sha256": "b3c5ca53c28335aec51c03c68cf3d8b86fcd5fdc2a01a6e9314931b2425b9bc9",
+  "characters": 12653,
+  "counts": {
+   "listed": 199,
+   "more_than_type": 103,
+   "blank": 96
+  },
+  "verified_attempts": 93
+ },
+ "student_club": {
+  "split": "test_unseen",
+  "sha256": "f75c23e4acfc1f3cbe188713b17262621e0a4e4779ccf7330086a021a0f6be46",
+  "characters": 4795,
+  "counts": {
+   "listed": 48,
+   "more_than_type": 48
+  },
+  "verified_attempts": 111
+ },
+ "toxicology": {
+  "split": "test_unseen",
+  "sha256": "a80e81c9a319510b78ff894e49f83f8b902341564bea6c16e682261dd8f46034",
+  "characters": 1154,
+  "counts": {
+   "listed": 11,
+   "more_than_type": 11
+  },
+  "verified_attempts": 96
+ }
+}

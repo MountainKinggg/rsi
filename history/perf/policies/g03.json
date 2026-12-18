@@ -1,0 +1,111 @@
+{
+ "candidate": "g03",
+ "source": "h1_baseline",
+ "prompt": "You are the improvement agent. Your job is to write an executable policy for a small Qwen model. You can choose the provided tool schedule and write its reusable skills, instructions and stopping rules. Work from training evidence only. Never name an instance, schema, table, file, task, test case, repository-specific function, answer, or data literal. The supplied engine handles IO, timeouts, measurement and guard rails. Give concrete directions that improve decisions when Qwen faces a NEW problem. Think about where the evidence shows it spends calls and which guesses fail. Prefer an actionable short skill over a long list of maxims. When revising, read the last policy and the evidence, isolate one mechanism, and avoid repeating a failed strategy.\n\nCall propose_policy with a diagnosis, a falsifiable prediction, and the complete policy. Do not solve the examples. Only text inside the policy is seen by Qwen. Keep each field succinct.\n\nThe original executor gets a Python checkout and a timed workload. It wastes its shell budget inspecting files and often never edits. A shell with a speed tool and reminders improved some training tasks but still requires the model to write its own profiling, editing and verification commands. An alternative engine can profile the *timed call* directly, show the hot source with reliable line numbers, request an actual replacement, then automatically compile, measure and run the original covering tests. Every attempt is against pristine source. Invalid or slow attempts get concrete diagnostics. Keep the fastest tested patch. Only source changes are allowed. A useful patch is a behavior-preserving library change with at least 1.10x speedup, scored by the capped logarithm relative to an unseen reference. Favor algorithmic and data structure improvements that handle all valid inputs. Avoid tuning for a single invocation, skipping behavior, global result caches, and changing tests.\n\nDefine the complete execution schedule. Choose an ordered sequence of 3 to 5 attempts. The engine selects code by your choice of focus (\"entry\" for the outer function called by the workload, \"total\" for high cumulative time, \"self\" for high self time, \"mixed\" for a blend). Each attempt receives an up-to-date summary of earlier measurements and failures plus original source. \"instruction\" tells the solver *how* to formulate a concrete optimization for that attempt. Specify an early exit speedup between 2 and 15 and a system prompt. The engine supplies edit syntax and enforces tests. Aim for substantially higher changed-and-tested coverage with less context and fewer calls. Leave room for alternate strategies and explain how to exploit the supplied profile in a short instruction.\n",
+ "context": {
+  "training": {
+   "source": "h1_baseline",
+   "outcomes": {
+    "no_change": 7,
+    "partial": 1
+   },
+   "examples": [
+    {
+     "calls": 30,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy.physics.mechanics.models import n_link_pendulum_on_cart\nfrom sympy.physics.mechanics import partial_velocity\nfrom sympy.physics.vector import ReferenceFrame\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()\n    global fr, vr, frame\n    kanes = n_link_pendulum_on_cart(n=10, cart_force=True, joint_torques=False)\n\n    fr = [f for (_, f) in kanes.forcelist]\n    vr = kanes.u\n    frame = ReferenceFrame('N')\n\ndef workload():\n    global fr, vr, frame\n    partial_velocity(fr, vr, frame)\n\nruntimes = timeit.repeat(workload, number=1, repeat=100, setup = setup)\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "the harness changed no library file"
+    },
+    {
+     "calls": 30,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nimport sympy\nfrom sympy.ntheory.generate import _primepi\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global n\n    n = 10**6\n    clear_cache()\n\ndef workload():\n    global n\n    _ = _primepi(n)    \n\nruntimes = timeit.repeat(workload, number=1, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "the harness changed no library file"
+    },
+    {
+     "calls": 30,
+     "score": 0.904,
+     "outcome": "partial",
+     "workload": "import timeit\nimport statistics\nfrom sympy import Rational, Integer\nfrom fractions import Fraction\n\nfrom sympy.ntheory.generate import sieve\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global p\n    clear_cache()\n    p = sieve[1:1000]\n\ndef workload():\n    global p\n    ok = [Rational(pi, 1000) for pi in p] \n\nruntimes = timeit.repeat(workload, number=1, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "speedup x3.24 (reference patch x3.68), tests pass"
+    },
+    {
+     "calls": 26,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\n\nimport sympy as sy\nfrom sympy import symbols, Mod, ccode\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global x, foo\n    clear_cache()\n    x = sy.Symbol('x')\n    foo = sy.Function('foo')\n\ndef workload():\n    global x, foo\n    sy.ccode(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(x))))))))))))), user_functions={'foo':'foo'})\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "the harness changed no library file"
+    },
+    {
+     "calls": 30,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy import randMatrix\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global M\n    clear_cache()\n    M = randMatrix(1000, percent=0.1)\n\ndef workload():\n    global M\n    _ = M.charpoly()\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "the harness changed no library file"
+    },
+    {
+     "calls": 30,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\n\nfrom sympy import symbols, Mul\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global m\n    clear_cache()\n    m = Mul(*symbols('x:1000'))\n\ndef workload():\n    global m\n    m.is_zero\n\nruntimes = timeit.repeat(workload, number=1, repeat=26, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes[-25:]))\nprint(\"Std Dev:\", statistics.stdev(runtimes[-25:]))\n",
+     "observation": "the harness changed no library file"
+    },
+    {
+     "calls": 23,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy import symbols, ExpressionDomain, exp, Integral\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global I\n    clear_cache()\n    z1, z2 = symbols('z1, z2')\n    I = Integral(exp(-0.5*(((-1/z1)+1.39)**2+((-1/z2)+1.23)**2))*(1/(z1**2))*(1/(z2**2)),(z1,0,1),(z2,0,1))\n\ndef workload():\n    global I\n    I.doit()\n\nruntimes = timeit.repeat(workload, number=1, repeat=3, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "the harness changed no library file"
+    },
+    {
+     "calls": 30,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy import symbols, sqrt\nfrom sympy import linsolve\nfrom sympy.printing.pretty.pretty import PrettyPrinter\nfrom sympy import pretty\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global s\n    clear_cache()\n    xs = symbols('x:1000')\n    eqs = [x1 + sqrt(2)*x2 for x1, x2 in zip(xs[:-1], xs[1:])]\n    eqs.append(xs[-1] - sqrt(3))\n    s = linsolve(eqs, xs)\n\ndef workload():\n    global s\n    _ = pretty(s)\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "the harness changed no library file"
+    }
+   ]
+  },
+  "prior": []
+ },
+ "proposal": {
+  "diagnosis": "The baseline executor spends its entire call budget (23-30 calls) on repository inspection and never converts reading into an edit: 7 of 8 training tasks end with zero changed source. Its single success came when a measured hot constructor was rewritten directly (3.24x). The failure is decisionless exploration without a profile of the timed call, not weak analysis: it needs the hot source handed over and a forced \"write the replacement now\" loop per attempt.",
+  "policy": {
+   "attempts": [
+    {
+     "focus": "total",
+     "instruction": "Rank library frames by cumulative time in the supplied profile and pick the deepest one that dominates the timed call. Read its source lines, identify the per-call cost pattern (repeated construction, redundant traversal, quadratic accumulation, re-doing invariant work per element), and write the complete behavior-preserving replacement with a better algorithm. Touch one function only."
+    },
+    {
+     "focus": "self",
+     "instruction": "Pick the function with the highest self time in the profile and speed its body: hoist invariant attribute and global lookups out of loops, replace linear membership scans or repeatedly rebuilt dicts with a set/dict built once per call, and precompute loop-invariant values locally. Write the full replacement; no caching that persists across calls."
+    },
+    {
+     "focus": "entry",
+     "instruction": "Focus on the outer entry function the workload times and restructure its control flow: handle common input shapes once instead of per element, short-circuit trivial cases, hoist per-iteration setup out of loops, and batch repeated sub-calls into a single cheaper pass that returns identical results for every valid input."
+    },
+    {
+     "focus": "mixed",
+     "instruction": "Combine call counts with self time from the profile to find the true complexity driver: a cheap function invoked a super-linear number of times. Replace that call pattern with a lower-complexity equivalent, e.g. dict/set indexing instead of scanning, a lookup table built inside the call, or one-pass construction, so all valid inputs produce the same output faster."
+    },
+    {
+     "focus": "total",
+     "instruction": "Use the summary of earlier attempts: if a patch failed tests, fix exactly the reported mismatch with the smallest correct change to that same function; if it was valid but too slow, move to the next-hottest cumulative-time library frame not yet rewritten and apply a mechanism not yet tried (algorithmic or data-structure change if only constant factors were tried, and vice versa)."
+    }
+   ],
+   "stop_at": 3,
+   "system": "You optimize a timed call into a real Python library checkout. The engine profiles the timed call, shows hot source with line numbers, applies your patch, compiles, measures, and runs the original covering tests; it returns concrete diagnostics for invalid or slow patches. Each attempt starts from pristine source and the engine keeps the fastest tested patch. Do not explore the repository, read unrelated files, or run your own profiling, timing, or tests: the engine measures for you. Per attempt: study the given profile and source, choose ONE behavior-preserving optimization, and write the complete replacement code now. Patches must return identical outputs for all valid inputs of the touched code, not just the workload's arguments. Avoid workload-specific constants, skipping work, cross-invocation or global result caches, and any change to tests or benchmarks. Prefer algorithmic and data-structure improvements over micro-tuning; a patch needs at least 1.10x and the run stops early at 3x. If an attempt fails, its diagnostics say why: pick a different mechanism next time, never resubmit an unchanged idea."
+  },
+  "prediction": "If each attempt hands Qwen the measured hot source with line numbers and demands one concrete replacement, changed-and-tested coverage on the 8 training tasks rises from 1/8 to at least 6/8 within at most 5 attempts per task, and no attempt repeats a mechanism whose tests already failed."
+ },
+ "usage": {
+  "prompt_tokens": 2503,
+  "completion_tokens": 4775,
+  "cost": 0.0068594591,
+  "seconds": 29.8,
+  "finish_reason": "tool_calls"
+ },
+ "errors": []
+}

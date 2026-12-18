@@ -1,0 +1,1 @@
+{"id":194,"status":"ok","score":0.0,"error":null,"result":{"sql":"SELECT 1"},"grade":{"score":0.0,"sql":"SELECT 1","why":"wrong_column_count","pred_shape":[1,1],"gold_shape":[1,2]},"wall_seconds":14.35,"calls":2,"prompt_tokens":3515,"completion_tokens":1013,"cost":0.001314,"llm_seconds":14.18,"errors":0}

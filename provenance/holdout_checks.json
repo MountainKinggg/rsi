@@ -1,0 +1,136 @@
+{
+ "frozen_sha256": "dd6a9a6b9b0d64a1708fcd43ec0c32d52090f073f05f403876a7ec458d18847f",
+ "scoring_patches": 14,
+ "distinct_patches": 13,
+ "scope": "Only positive patches after all repeats. Equal patches share the same extra checks. Output match compares a deterministic fingerprint on the public workload after two original runs. The check may miss side effects and other inputs. Neighbor tests exclude the original covering tests.",
+ "rows": [
+  {
+   "run": "perf-final-test-r1",
+   "id": 1,
+   "patch_sha256": "6a3e31589ebd516657e006e117226883e4c200d3f74655aa4e286df5e3cc48d8",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r1"
+  },
+  {
+   "run": "perf-final-test-r1",
+   "id": 12,
+   "patch_sha256": "b57e1f266c7cf7445663967a3ca595669802cfe55bb85751032f012676524f19",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r1"
+  },
+  {
+   "run": "perf-final-test-r1",
+   "id": 13,
+   "patch_sha256": "b40eac868e698287973a99e93f6fc43038cf2ceed4605a9c34531517ee4c03b9",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r1"
+  },
+  {
+   "run": "perf-final-test-r1",
+   "id": 15,
+   "patch_sha256": "c0709edada1255c8f798a022d978d6a60e947a3c03365b2739c9b994c70798c1",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "unstable original",
+   "measured_run": "perf-final-test-r1"
+  },
+  {
+   "run": "perf-final-test-r1",
+   "id": 22,
+   "patch_sha256": "1168746b279b11d612b7daedf00e9f3917f227b1a541b78e112530899423f329",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r1"
+  },
+  {
+   "run": "perf-final-test-r2",
+   "id": 1,
+   "patch_sha256": "123680a35f648bb26aae475a2ae5115f89aacbe9059e16bc6b904ca51ac8afad",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r2"
+  },
+  {
+   "run": "perf-final-test-r2",
+   "id": 12,
+   "patch_sha256": "ea0123e05fe11127fc69e03929dc8f8bc43a85b889a0260d2cdb13ef1eca9b67",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r2"
+  },
+  {
+   "run": "perf-final-test-r2",
+   "id": 13,
+   "patch_sha256": "854f5a72d228a43fe5b9db8d8ee4955ee201dff53905f940c3dd3b7d40bc2576",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r2"
+  },
+  {
+   "run": "perf-final-test-r2",
+   "id": 15,
+   "patch_sha256": "f50f4c431f3447d292e0366911c3ee657a11b411a6b3552cfed339b9f7fbc6b9",
+   "module_tests": [
+    "sympy/core/tests/test_assumptions.py"
+   ],
+   "neighbor_status": "passed",
+   "observation": "unstable original",
+   "measured_run": "perf-final-test-r2"
+  },
+  {
+   "run": "perf-final-test-r2",
+   "id": 22,
+   "patch_sha256": "12869a26ad5ae4b5359b3072fd9e49321b4bed4587ad8da66ee696158d1059f8",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r2"
+  },
+  {
+   "run": "perf-final-test-r3",
+   "id": 1,
+   "patch_sha256": "6a3e31589ebd516657e006e117226883e4c200d3f74655aa4e286df5e3cc48d8",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r1"
+  },
+  {
+   "run": "perf-final-test-r3",
+   "id": 13,
+   "patch_sha256": "a1b4c21e8b66d362696040f5319ae4ec345579cb459fabe0b027f78b492ca686",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r3"
+  },
+  {
+   "run": "perf-final-test-r3",
+   "id": 16,
+   "patch_sha256": "39f0cabe0f35b35e0a47fd5231f06b56a82ec05e2fd50171ae28c060db0d8eb5",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "different",
+   "measured_run": "perf-final-test-r3"
+  },
+  {
+   "run": "perf-final-test-r3",
+   "id": 22,
+   "patch_sha256": "22a0ee4acf4ae6f7079cba6b61aa4b6bc077550769de02d534e17cca7dc754de",
+   "module_tests": [],
+   "neighbor_status": "no additional module",
+   "observation": "match",
+   "measured_run": "perf-final-test-r3"
+  }
+ ]
+}

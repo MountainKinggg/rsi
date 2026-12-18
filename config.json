@@ -1,0 +1,33 @@
+{
+  "base_url": "https://openrouter.ai/api/v1",
+  "executor": {
+    "model": "qwen/qwen3.6-35b-a3b",
+    "provider": {
+      "order": [
+        "DeepInfra",
+        "AkashML",
+        "Ambient"
+      ],
+      "quantizations": [
+        "fp8"
+      ],
+      "require_parameters": true
+    }
+  },
+  "improver": {
+    "model": "z-ai/glm-5.3",
+    "provider": {
+      "sort": "price",
+      "require_parameters": true,
+      "ignore": [
+        "Tenstorrent",
+        "Featherless"
+      ]
+    }
+  },
+  "budget_usd": 38.0,
+  "bird_loop_splits": [
+    "train2",
+    "dev2"
+  ]
+}

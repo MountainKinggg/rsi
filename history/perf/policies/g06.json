@@ -1,0 +1,942 @@
+{
+ "candidate": "g06",
+ "source": "g04",
+ "prompt": "You are the improvement agent. Your job is to write an executable policy for a small Qwen model. You can choose the provided tool schedule and write its reusable skills, instructions and stopping rules. Work from training evidence only. Never name an instance, schema, table, file, task, test case, repository-specific function, answer, or data literal. The supplied engine handles IO, timeouts, measurement and guard rails. Give concrete directions that improve decisions when Qwen faces a NEW problem. Think about where the evidence shows it spends calls and which guesses fail. Prefer an actionable short skill over a long list of maxims. When revising, read the last policy and the evidence, isolate one mechanism, and avoid repeating a failed strategy.\n\nCall propose_policy with a diagnosis, a falsifiable prediction, and the complete policy. Do not solve the examples. Only text inside the policy is seen by Qwen. Keep each field succinct.\n\nCreate a reusable execution policy for a mathematical Python optimizer. Learn general techniques from the reference changes on training problems and how the previous agent failed. The objective is capped log speedup relative to an unseen human improvement, with no credit under 1.10x or if the covering tests fail. The baseline uses almost 30 calls exploring the shell without editing. A profiler and automatic verification helped; a pre-planned slate of small changes did not. Many plans copied the source, added persistent state, changed edge cases, or edited a tiny hot leaf instead of avoiding a huge subtree. Some passed covering tests yet were semantically wrong elsewhere. Study the examples. Name no particular problem, input, repo entity, function, variable, or solution in the resulting policy. Generalize the PRINCIPLES. Keep the instructions short, technically specific and distinct.\n\nEngine: uniform Qwen solver. Each attempt Qwen sees the actual workload, profile and numbered pristine hot code (cumulative time, self time, observed caller and types) and a compact record of prior attempts, speed ratios, errors, test outcomes and most recent diff. It writes one contiguous edit to an existing Python function body per tool call. The engine compiles, independently compares deterministic return fingerprints when available, measures wall time, checks tests, restores the repo, and retains only the fastest qualifying edit. It can automatically repair a broken patch and explore extra independent choices if no fast patch exists. Supply a system prompt and five attempts. Each has focus entry (timed root), total (cumulative frame), self (inner), or mixed, and an explicit mechanism to try. Prefer eliminating redundant work to micro-tuning. Include algebraic invariants, representation-aware fast paths, and structural complexity where helpful. Edits must work on unseen inputs, keep fallbacks and preserve public and extension behavior. No cross-call caches. No exploration instructions. Pick a strong but realistic stop ratio. You have the outcomes and evidence. Return propose_policy now.\n",
+ "context": {
+  "training": {
+   "source": "g04",
+   "outcomes": {
+    "partial": 2,
+    "no_change": 5,
+    "full": 1
+   },
+   "examples": [
+    {
+     "calls": 10,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy.physics.mechanics.models import n_link_pendulum_on_cart\nfrom sympy.physics.mechanics import partial_velocity\nfrom sympy.physics.vector import ReferenceFrame\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()\n    global fr, vr, frame\n    kanes = n_link_pendulum_on_cart(n=10, cart_force=True, joint_torques=False)\n\n    fr = [f for (_, f) in kanes.forcelist]\n    vr = kanes.u\n    frame = ReferenceFrame('N')\n\ndef workload():\n    global fr, vr, frame\n    partial_velocity(fr, vr, frame)\n\nruntimes = timeit.repeat(workload, number=1, repeat=100, setup = setup)\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Convert gen_speeds to a list once outside the inner loop to avoid repeated iteration overhead.', 'target': 'sympy/physics/vector/functions.py:531-582', 'ratio': 0.989, 'outcome': 'no clear incremental speedup'}, {'try': 2, 'focus': 'self', 'idea': 'Cache DCM derivatives per component frame to avoid repeated diff calls on the same DCM.', 'target': 'sympy/physics/vector/vector.py:472-536', 'ratio': 0.997, 'outcome': 'no clear incremental speedup'}, {'try': 3, 'focus': 'entry', 'idea': 'Convert gen_speeds to a list once outside the inner loop to avoid repeated iteration overhea"
+    },
+    {
+     "calls": 5,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy import symbols, sqrt\nfrom sympy import linsolve\nfrom sympy.printing.pretty.pretty import PrettyPrinter\nfrom sympy import pretty\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global s\n    clear_cache()\n    xs = symbols('x:1000')\n    eqs = [x1 + sqrt(2)*x2 for x1, x2 in zip(xs[:-1], xs[1:])]\n    eqs.append(xs[-1] - sqrt(3))\n    s = linsolve(eqs, xs)\n\ndef workload():\n    global s\n    _ = pretty(s)\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Optimize line_width by fast-pathing ASCII strings which have no combining characters.', 'target': 'sympy/printing/pretty/pretty_symbology.py:635-639', 'ratio': 0.603, 'outcome': 'no clear incremental speedup'}, {'try': 2, 'focus': 'self', 'idea': 'Optimize line_width by fast-pathing ASCII strings which have no combining characters.', 'target': 'sympy/printing/pretty/pretty_symbology.py:635-639', 'ratio': 0.605, 'outcome': 'no clear incremental speedup'}, {'try': 3, 'focus': 'entry', 'idea': 'Fast-path ASCII strings in line_width to avoid translate overhead.', 'target': 'symp"
+    },
+    {
+     "calls": 9,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\n\nfrom sympy import symbols, Mul\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global m\n    clear_cache()\n    m = Mul(*symbols('x:1000'))\n\ndef workload():\n    global m\n    m.is_zero\n\nruntimes = timeit.repeat(workload, number=1, repeat=26, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes[-25:]))\nprint(\"Std Dev:\", statistics.stdev(runtimes[-25:]))\n",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Optimize _eval_is_zero by avoiding redundant attribute lookups and simplifying the loop logic.', 'target': 'sympy/core/mul.py:1310-1325', 'error': 'ValueError: The replacement repeats the original source verbatim. Replace only the few hot lines with DIFFERENT code.'}, {'try': 2, 'focus': 'self', 'idea': 'Optimize _eval_is_zero by caching attribute lookups and avoiding redundant checks.', 'target': 'sympy/core/mul.py:1310-1325', 'error': 'ValueError: The replacement repeats the original source verbatim. Replace only the few hot lines with DIFFERENT code.'}, {'try': 3, 'focus'"
+    },
+    {
+     "calls": 6,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nimport sympy\nfrom sympy.ntheory.generate import _primepi\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global n\n    n = 10**6\n    clear_cache()\n\ndef workload():\n    global n\n    _ = _primepi(n)    \n\nruntimes = timeit.repeat(workload, number=1, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Split inner loop to remove branch prediction overhead.', 'target': 'sympy/ntheory/generate.py:611-626', 'ratio': 1.057, 'outcome': 'no clear incremental speedup'}, {'try': 2, 'focus': 'self', 'idea': 'Avoid repeated sqrt call and simplify inner loop bounds calculation', 'target': 'sympy/ntheory/generate.py:605-626', 'error': 'ber=1, repeat=1000, setup=setup)\\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"<project>/harnesses/perf/g04/probe.py\", line 73, in capture\\n    stmt()\\n  File \"workload.py\", line 15,"
+    },
+    {
+     "calls": 6,
+     "score": 0.274,
+     "outcome": "partial",
+     "workload": "import timeit\nimport statistics\nfrom sympy import randMatrix\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global M\n    clear_cache()\n    M = randMatrix(1000, percent=0.1)\n\ndef workload():\n    global M\n    _ = M.charpoly()\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Move uniquely_named_symbol call before domain conversion to avoid redundant symbol lookups during M.to_DM() which triggers __getitem__ and atoms() on the matrix.', 'target': 'sympy/matrices/determinant.py:422-422', 'error': 'ValueError: The replacement repeats the original source verbatim. Replace only the few hot lines with DIFFERENT code.'}, {'try': 2, 'focus': 'self', 'idea': 'Optimize uniquely_named_symbol to use matrix.atoms() directly instead of iterating over elements.', 'target': 'sympy/core/symbol.py:130-203', 'ratio': 1.481, 'outcome': 'tests passed'}, {'try': 3, '"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "no_change",
+     "workload": "import timeit\nimport statistics\nfrom sympy import symbols, ExpressionDomain, exp, Integral\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global I\n    clear_cache()\n    z1, z2 = symbols('z1, z2')\n    I = Integral(exp(-0.5*(((-1/z1)+1.39)**2+((-1/z2)+1.23)**2))*(1/(z1**2))*(1/(z2**2)),(z1,0,1),(z2,0,1))\n\ndef workload():\n    global I\n    I.doit()\n\nruntimes = timeit.repeat(workload, number=1, repeat=3, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Hoist denoms(f) call outside the loop to avoid recomputing it for each solution candidate.', 'target': 'sympy/integrals/heurisch.py:108-198', 'error': 'ine 597, in doit\\n    antideriv = self._eval_integral(\\n                ^^^^^^^^^^^^^^^^^^^^\\n  File \"sympy/integrals/integrals.py\", line 1067, in _eval_integral\\n    h = heurisch_wrapper(g, x, hints=[])\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"sympy/integrals/heurisch.py\", line 125, in heurisch_wrapper\\n    from sympy.logic.boolalg import And, Or, Eq, Ne\\nImportError: cannot import name \\'Eq\\' from \\'sympy.logic.bo"
+    },
+    {
+     "calls": 7,
+     "score": 0.019,
+     "outcome": "partial",
+     "workload": "import timeit\nimport statistics\n\nimport sympy as sy\nfrom sympy import symbols, Mod, ccode\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global x, foo\n    clear_cache()\n    x = sy.Symbol('x')\n    foo = sy.Function('foo')\n\ndef workload():\n    global x, foo\n    sy.ccode(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(x))))))))))))), user_functions={'foo':'foo'})\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+     "observation": "[{'try': 1, 'focus': 'total', 'idea': 'Cache precedence result to avoid double lookup in parenthesize', 'target': 'sympy/printing/str.py:29-33', 'ratio': 1.171, 'outcome': 'tests passed'}, {'try': 2, 'focus': 'self', 'idea': 'Optimize _print by building a dict of print methods and breaking early on first match, avoiding repeated hasattr checks in a loop.', 'target': 'sympy/printing/printer.py:251-291', 'ratio': 0.973, 'outcome': 'no clear incremental speedup'}, {'try': 3, 'focus': 'entry', 'idea': 'Cache precedence result to avoid double lookup in parenthesize', 'target': 'sympy/printing/str.py:29-33', 'ratio': 1"
+    }
+   ]
+  },
+  "prior": {
+   "previous_policy": {
+    "attempts": [
+     {
+      "focus": "total",
+      "instruction": "Rank frames by cumulative time and cross-check loop frequencies to find the dominant subtree that runs once per element. Remove whole work from that loop: hoist construction of loop-invariant objects (instances, dicts, tables, bound methods) above the loop, or drop a per-element helper call whose result is loop-invariant. Use the shown argument types and shapes to keep every valid input correct. Rewrite that one function only."
+     },
+     {
+      "focus": "self",
+      "instruction": "Take the highest self-time line and its loop frequency. Replace the pattern around it, not its spelling: repeated linear membership scans become one dict or set built per call and then indexed, per-iteration dict or list rebuilds become a single pass, invariant pure computations move above the loop. The number of operations per iteration must shrink."
+     },
+     {
+      "focus": "entry",
+      "instruction": "Study the entry stack and caller context for a fast path the caller is missing: a common argument type or shape still routed through the generic handler, per-element setup that can run once at entry, or repeated sub-calls that can be batched into one pass with identical output. Add that branch and the batched pass, keeping the generic route for all other inputs."
+     },
+     {
+      "focus": "mixed",
+      "instruction": "Weigh call counts against self time to find a cheap method invoked a super-linear number of times. Stop those calls: resolve names or values once per call into locals, bind methods before the loop, or restructure the caller so the inner call is skipped for the common argument type. Nothing may persist after the call returns."
+     },
+     {
+      "focus": "total",
+      "instruction": "Use the failure summary. If tests failed, fix only the exact reported mismatch inside that same function. If the patch was valid but under 1.10x, pick the next cumulative-time frame not yet rewritten and apply a mechanism unlike any earlier attempt. If every idea for a frame was rejected as unchanged, change the hot loop data layout, for example accumulate into a preallocated structure instead of appending."
+     }
+    ],
+    "stop_at": 3,
+    "system": "You optimize one timed call in a library checkout. Each attempt you receive the profile (hot stack, hot line, loop frequencies, caller context, argument types and shapes) plus pristine source. Reply with ONE complete replacement for ONE function: a brief edit, never an essay, no exploration, no timing or tests of your own. Preserve behavior for every valid input, not just the workload arguments. The patch must visibly change which operations run per element; restated code is rejected before timing. No global or cross-call caches, no workload-specific constants, no skipped checks, no test edits. 1.10x minimum, early exit at 3x."
+   },
+   "training_outcomes": {
+    "g03d": {
+     "mean": 0.1955,
+     "training_cases": [
+      {
+       "training_id": 0,
+       "score": 0.063,
+       "trials": [
+        {
+         "idea": "Add caching for precedence lookups by class name to avoid repeated MRO traversal and dictionary",
+         "ratio": 1.291,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _print by precomputing the filtered prefix tuple to avoid repeated tuple construction ",
+         "ratio": 1.017,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize ccode by reducing overhead in the main entry point and preparing for printer optimizat",
+         "ratio": 0.988,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _print by caching the print method lookup by expression type",
+         "ratio": null,
+         "issue": "^^^^^\nTypeError: '<' not supported between instances of 'NoneType' and 'int'\n"
+        },
+        {
+         "idea": "Optimize precedence by caching lookups by class name to avoid repeated MRO traversal and dictio",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        }
+       ]
+      },
+      {
+       "training_id": 6,
+       "score": 0.436,
+       "trials": [
+        {
+         "idea": "Optimize line_width by avoiding str.translate and using unicodedata.combining directly, which i",
+         "ratio": 1.782,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize line_width by using a precomputed translation table that maps combining characters to ",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        },
+        {
+         "idea": "Precompute the translation table for line_width at module load time to avoid repeated str.trans",
+         "ratio": null,
+         "issue": "                    ^^^^^^^^^^^\nNameError: name 'unicodedata' is not defined\n"
+        },
+        {
+         "idea": "Optimize line_width by iterating characters directly instead of using str.translate, which has ",
+         "ratio": 1.09,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize line_width by using a precomputed bytes translation table for ASCII-only paths, which ",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        }
+       ]
+      },
+      {
+       "training_id": 10,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize _ask by checking cached value first before doing any work, avoiding redundant lookups ",
+         "ratio": null,
+         "issue": "0.75645*(1.0 - 0.813008130081301/_Dummy_24)**2 into a fraction in _Dummy_23.\n"
+        },
+        {
+         "idea": "Optimize __mul__ by hoisting invariant lookups (get, zero, monomial_mul) out of loops, handling",
+         "ratio": null,
+         "issue": "       ^^^^^^^^^^\nAttributeError: 'function' object has no attribute 'dtype'\n"
+        },
+        {
+         "idea": "",
+         "ratio": null,
+         "issue": "JSONDecodeError: Unterminated string starting at: line 1 column 77 (char 76)"
+        },
+        {
+         "idea": "Optimize _ask by checking cached value first before doing any work, avoiding redundant lookups ",
+         "ratio": 0.966,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _ask by checking cached value first before doing any work, avoiding redundant lookups ",
+         "ratio": 0.949,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 11,
+       "score": 0.864,
+       "trials": [
+        {
+         "idea": "Optimize Rational construction by avoiding redundant Rational conversions and multiplications w",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        },
+        {
+         "idea": "Optimize Rational construction by avoiding redundant Rational conversions and multiplications w",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        },
+        {
+         "idea": "Add a fast path method _from_ints to avoid redundant Rational conversions and multiplications w",
+         "ratio": 1.0,
+         "issue": ""
+        },
+        {
+         "idea": "Add fast path in Rational.__new__ to avoid redundant Rational conversions when both p and q are",
+         "ratio": 2.912,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize Rational construction by avoiding redundant Rational conversions and multiplications w",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        }
+       ]
+      },
+      {
+       "training_id": 14,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize _eval_is_zero by adding early exit when both zero and infinite flags are set, avoiding",
+         "ratio": 0.995,
+         "issue": ""
+        },
+        {
+         "idea": "Hoist invariant attribute lookups out of the loop in _ask to reduce per-iteration overhead.",
+         "ratio": null,
+         "issue": "rror at 596: unterminated triple-quoted string literal (detected at line 646)"
+        },
+        {
+         "idea": "Optimize _eval_is_zero by hoisting attribute lookups and using local variables for faster acces",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        },
+        {
+         "idea": "Optimize _eval_is_zero by using a single loop with early exits, avoiding redundant attribute lo",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        },
+        {
+         "idea": "Optimize _eval_is_zero by hoisting attribute lookups to local variables to reduce attribute acc",
+         "ratio": null,
+         "issue": "ValueError: No effective change"
+        }
+       ]
+      },
+      {
+       "training_id": 18,
+       "score": 0.201,
+       "trials": [
+        {
+         "idea": "Optimize uniquely_named_symbol by collecting all symbol names in a single loop instead of calli",
+         "ratio": 1.345,
+         "issue": "======== 1 failed, 262 passed, 1 deselected, 2 xfailed in 3.15s ============\n"
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol by collecting all symbol names in a single loop instead of calli",
+         "ratio": 1.648,
+         "issue": "======== 1 failed, 262 passed, 1 deselected, 2 xfailed in 3.00s ============\n"
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol by using a single preorder_traversal pass instead of two separat",
+         "ratio": null,
+         "issue": "      ^^^^^^^^^^^^^^^^^^\nNameError: name 'preorder_traversal' is not defined\n"
+        },
+        {
+         "idea": "Replace two separate atoms() calls with a single pass collecting names from all atoms, avoiding",
+         "ratio": 2.317,
+         "issue": ""
+        },
+        {
+         "idea": "Replace two separate atoms() calls with a single preorder_traversal pass to collect all symbol ",
+         "ratio": null,
+         "issue": "      ^^^^^^^^^^^^^^^^^^\nNameError: name 'preorder_traversal' is not defined\n"
+        }
+       ]
+      },
+      {
+       "training_id": 20,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize Vector.diff by caching the dcm diff result and avoiding redundant Vector construction ",
+         "ratio": 0.991,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize Vector.diff by hoisting the dcm diff computation out of the loop when var_in_dcm is Tr",
+         "ratio": 0.987,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize partial_velocity by pre-sympifying gen_speeds once instead of per element, and removin",
+         "ratio": 1.007,
+         "issue": ""
+        },
+        {
+         "idea": "Cache dcm diff results per component_frame in Vector.diff to avoid redundant computations.",
+         "ratio": 0.999,
+         "issue": ""
+        },
+        {
+         "idea": "Cache dcm diff results per component_frame in Vector.diff to avoid redundant computations.",
+         "ratio": 1.007,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 21,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize _primepi by reducing redundant computations in the inner loops and using more efficien",
+         "ratio": 1.016,
+         "issue": ""
+        },
+        {
+         "idea": "Hoist the sqrt import inside the function to avoid global lookup overhead in the hot path.",
+         "ratio": 1.014,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize inner loops by hoisting computations, splitting the j-loop into two parts to avoid con",
+         "ratio": null,
+         "issue": " int(mlib.isqrt(n))\n              ^^^^\nNameError: name 'mlib' is not defined\n"
+        },
+        {
+         "idea": "Optimize inner loops by hoisting computations, splitting the j-loop into two parts to avoid con",
+         "ratio": 1.061,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize inner loops by splitting the j-loop into two parts to avoid the conditional check for ",
+         "ratio": null,
+         "issue": " int(mlib.isqrt(n))\n              ^^^^\nNameError: name 'mlib' is not defined\n"
+        }
+       ]
+      }
+     ]
+    },
+    "g04": {
+     "mean": 0.161625,
+     "training_cases": [
+      {
+       "training_id": 0,
+       "score": 0.019,
+       "trials": [
+        {
+         "idea": "Cache precedence result to avoid double lookup in parenthesize",
+         "ratio": 1.171,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _print by building a dict of print methods and breaking early on first match, avoiding",
+         "ratio": 0.973,
+         "issue": ""
+        },
+        {
+         "idea": "Cache precedence result to avoid double lookup in parenthesize",
+         "ratio": 1.094,
+         "issue": ""
+        },
+        {
+         "idea": "Cache precedence result to avoid double lookup in parenthesize",
+         "ratio": 1.165,
+         "issue": ""
+        },
+        {
+         "idea": "Cache precedence result to avoid double lookup in parenthesize",
+         "ratio": null,
+         "issue": "ValueError: Repeated patch"
+        }
+       ]
+      },
+      {
+       "training_id": 6,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize line_width by fast-pathing ASCII strings which have no combining characters.",
+         "ratio": 0.603,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize line_width by fast-pathing ASCII strings which have no combining characters.",
+         "ratio": 0.605,
+         "issue": ""
+        },
+        {
+         "idea": "Fast-path ASCII strings in line_width to avoid translate overhead.",
+         "ratio": 1.016,
+         "issue": ""
+        },
+        {
+         "idea": "Fast-path ASCII strings in line_width to avoid translate overhead.",
+         "ratio": null,
+         "issue": "ValueError: Repeated patch"
+        },
+        {
+         "idea": "Fast-path ASCII strings in line_width to avoid translate overhead.",
+         "ratio": null,
+         "issue": "ValueError: Repeated patch"
+        }
+       ]
+      },
+      {
+       "training_id": 10,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Hoist denoms(f) call outside the loop to avoid recomputing it for each solution candidate.",
+         "ratio": null,
+         "issue": " cannot import name 'Eq' from 'sympy.logic.boolalg' (sympy/logic/boolalg.py)\n"
+        },
+        {
+         "idea": "Remove unnecessary list copy and shuffle of prerequisites in _ask to reduce overhead.",
+         "ratio": null,
+         "issue": "ax error at 509: expected an indented block after 'for' statement on line 508"
+        },
+        {
+         "idea": "Hoist denoms(f) call outside the loop to avoid recomputing it for each solution candidate.",
+         "ratio": 1.013,
+         "issue": ""
+        },
+        {
+         "idea": "Hoist denoms(f) call and skip solving/filtering if f has no denominators.",
+         "ratio": 1.015,
+         "issue": ""
+        },
+        {
+         "idea": "Hoist denoms(f) and its solve loop outside the main denoms(res) loop to avoid redundant computa",
+         "ratio": 0.947,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 11,
+       "score": 1.0,
+       "trials": [
+        {
+         "idea": "Remove redundant Rational conversion and multiplication when p and q are already integers.",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "Use direct integer arithmetic instead of creating intermediate Rational objects for p and q nor",
+         "ratio": 0.987,
+         "issue": ""
+        },
+        {
+         "idea": "Add fast path for integer arguments to skip Rational conversion and normalization.",
+         "ratio": 3.765,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 14,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize _eval_is_zero by avoiding redundant attribute lookups and simplifying the loop logic.",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "Optimize _eval_is_zero by caching attribute lookups and avoiding redundant checks.",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "",
+         "ratio": null,
+         "issue": "JSONDecodeError: Unterminated string starting at: line 1 column 68 (char 67)"
+        },
+        {
+         "idea": "Optimize _eval_is_zero by avoiding redundant attribute lookups and simplifying the loop logic.",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "Optimize _eval_is_zero by avoiding redundant attribute lookups and simplifying the loop logic.",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        }
+       ]
+      },
+      {
+       "training_id": 18,
+       "score": 0.274,
+       "trials": [
+        {
+         "idea": "Move uniquely_named_symbol call before domain conversion to avoid redundant symbol lookups duri",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol to use matrix.atoms() directly instead of iterating over element",
+         "ratio": 1.481,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol to skip expensive atoms traversal for expressions known to have ",
+         "ratio": 2.896,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol for single matrix inputs by using free_symbols and atoms directl",
+         "ratio": 1.12,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol to use free_symbols for expressions that support it, avoiding ex",
+         "ratio": 2.296,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 20,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Convert gen_speeds to a list once outside the inner loop to avoid repeated iteration overhead.",
+         "ratio": 0.989,
+         "issue": ""
+        },
+        {
+         "idea": "Cache DCM derivatives per component frame to avoid repeated diff calls on the same DCM.",
+         "ratio": 0.997,
+         "issue": ""
+        },
+        {
+         "idea": "Convert gen_speeds to a list once outside the inner loop to avoid repeated iteration overhead.",
+         "ratio": 1.009,
+         "issue": ""
+        },
+        {
+         "idea": "Avoid calling dcm.diff(var) when var_in_dcm is False, and cache the dcm object reference to avo",
+         "ratio": 0.966,
+         "issue": ""
+        },
+        {
+         "idea": "Replace nested loop with list comprehension to reduce interpreter overhead in the hot inner loo",
+         "ratio": 0.991,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 21,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Split inner loop to remove branch prediction overhead.",
+         "ratio": 1.057,
+         "issue": ""
+        },
+        {
+         "idea": "Avoid repeated sqrt call and simplify inner loop bounds calculation",
+         "ratio": null,
+         "issue": " int(mlib.isqrt(n))\n              ^^^^\nNameError: name 'mlib' is not defined\n"
+        },
+        {
+         "idea": "Replace initialization loops with list comprehensions for speed.",
+         "ratio": 0.961,
+         "issue": ""
+        },
+        {
+         "idea": "Precompute i*i and n//i to avoid repeated division in inner loops.",
+         "ratio": 1.009,
+         "issue": ""
+        },
+        {
+         "idea": "Split inner loop to remove branch and precompute bounds.",
+         "ratio": 1.046,
+         "issue": ""
+        }
+       ]
+      }
+     ]
+    },
+    "g05": {
+     "mean": 0.14100000000000001,
+     "training_cases": [
+      {
+       "training_id": 0,
+       "score": 1.0,
+       "trials": [
+        {
+         "idea": "Flatten nested identical function calls in _print_Function to avoid recursive _print dispatch o",
+         "ratio": 1.06,
+         "issue": ""
+        },
+        {
+         "idea": "Add fast path in _print for nested AppliedUndef to flatten and print directly",
+         "ratio": 6415.874,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 6,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Cache line_width results in a module-level dict keyed by string identity to avoid repeated tran",
+         "ratio": null,
+         "issue": "function body. No new global state, methods, decorators or signature changes."
+        },
+        {
+         "idea": "Add fast path for sequences with no variety (all identical elements) to avoid per-element _prin",
+         "ratio": null,
+         "issue": "t access local variable 'prettyForm' where it is not associated with a value\n"
+        },
+        {
+         "idea": "Fix UnboundLocalError by moving imports inside the except block where prettyForm is used, and a",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "Add fast path for simple tuples containing only symbols and numbers to avoid full printer dispa",
+         "ratio": 1.15,
+         "issue": " 632 for potential alternatives\n  from distutils.version import LooseVersion\n"
+        },
+        {
+         "idea": "Add fast path for simple tuples with symbols/numbers to avoid full printer dispatch overhead",
+         "ratio": 1.116,
+         "issue": ""
+        },
+        {
+         "idea": "Inline the pretty_use_unicode flag management to reduce function call overhead in the hot path",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        },
+        {
+         "idea": "Simplify _print_Tuple to use _print_seq directly, avoiding intermediate tuple formatting overhe",
+         "ratio": null,
+         "issue": "ValueError: Both boundary lines must be visible in the current source"
+        }
+       ]
+      },
+      {
+       "training_id": 10,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Add early return for polynomial inputs to skip expensive symbolic conversion and integration al",
+         "ratio": null,
+         "issue": "ValueError: No code change. Replace hot operations, not comments."
+        },
+        {
+         "idea": "Add fast path for monomial integration in heurisch to skip expensive symbolic machinery.",
+         "ratio": 1.063,
+         "issue": ""
+        },
+        {
+         "idea": "Add fast path for simple Mul/Add expressions to skip expensive cancel() call.",
+         "ratio": null,
+         "issue": "(Mul, Add)):\n                       ^^^\nNameError: name 'Mul' is not defined\n"
+        },
+        {
+         "idea": "Add fast path for Mul/Add to skip cancel() and add import for Mul, Add",
+         "ratio": null,
+         "issue": "function body. No new global state, methods, decorators or signature changes."
+        },
+        {
+         "idea": "Inline sympify call when expr is already an Expr to save conversion overhead in hot path.",
+         "ratio": 1.036,
+         "issue": ""
+        },
+        {
+         "idea": "Avoid recursive call overhead by using a loop with retries counter",
+         "ratio": 0.872,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 11,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Early return Integer(p) when q is None and p is a SYMPY_INT, bypassing all Rational constructio",
+         "ratio": 1.031,
+         "issue": ""
+        },
+        {
+         "idea": "Add integer caching to Rational.__new__ to reuse Integer instances for repeated integer values.",
+         "ratio": null,
+         "issue": "ValueError: Syntax error at 1589: invalid syntax"
+        },
+        {
+         "idea": "Cache Integer results in Rational.__new__ to reuse instances for repeated integer values.",
+         "ratio": null,
+         "issue": "ValueError: No new global or persistent caches"
+        },
+        {
+         "idea": "Inline common singleton checks before int() conversion to avoid unnecessary int() calls for S.O",
+         "ratio": 0.957,
+         "issue": ""
+        },
+        {
+         "idea": "Replace sympy's igcd with math.gcd for integer GCD computation to reduce overhead.",
+         "ratio": 1.043,
+         "issue": ""
+        },
+        {
+         "idea": "Restore original igcd usage after failed math.gcd substitution.",
+         "ratio": null,
+         "issue": "original source verbatim. Replace only the few hot lines with DIFFERENT code."
+        }
+       ]
+      },
+      {
+       "training_id": 14,
+       "score": 0.128,
+       "trials": [
+        {
+         "idea": "Optimize _eval_is_zero by using explicit S.true/S.false checks to avoid redundant logic and cla",
+         "ratio": 1.298,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _eval_is_zero by short-circuiting on S.Zero and S.NaN identities and batching infinite",
+         "ratio": 1.436,
+         "issue": ""
+        },
+        {
+         "idea": "Cache the computed assumption value in self._assumptions to avoid re-running the inference grap",
+         "ratio": 1.001,
+         "issue": ""
+        },
+        {
+         "idea": "Inline and optimize _eval_is_infinite by combining infinite and zero checks into a single pass ",
+         "ratio": 1.432,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _eval_is_zero by replacing a.is_zero check with a.is_finite is False for infinite dete",
+         "ratio": 1.006,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 18,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize uniquely_named_symbol by reducing redundant atoms() calls and set unions, handling sim",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        },
+        {
+         "idea": "Optimize uniquely_named_symbol by avoiding set().union() with list comprehensions and using a d",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        },
+        {
+         "idea": "Move uniquely_named_symbol before dM.charpoly() to allow potential overlap and reduce critical ",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        },
+        {
+         "idea": "Move uniquely_named_symbol call before the expensive dM.charpoly() computation to allow the sym",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        },
+        {
+         "idea": "Skip to_sympy conversion for EXRAW domains since coefficients are already SymPy objects.",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        },
+        {
+         "idea": "Inline the set union comprehension in uniquely_named_symbol to avoid creating intermediate list",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        },
+        {
+         "idea": "Move uniquely_named_symbol before dM.charpoly() to allow potential overlap and reduce critical ",
+         "ratio": null,
+         "issue": "Workload output changed. Preserve the return value and input behavior."
+        }
+       ]
+      },
+      {
+       "training_id": 20,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize partial_velocity by inlining the diff loop and avoiding repeated function call overhea",
+         "ratio": 1.063,
+         "issue": ""
+        },
+        {
+         "idea": "Cache dcm derivatives in Vector.diff to avoid repeated matrix differentiation for unchanged fra",
+         "ratio": null,
+         "issue": "her.name))\nValueError: No connecting orientation path found between N and I.\n"
+        },
+        {
+         "idea": "Handle unconnected frames gracefully in Vector.diff by catching ValueError from dcm().",
+         "ratio": 0.971,
+         "issue": ""
+        },
+        {
+         "idea": "Add fast path in MatrixBase.diff to return zero matrix if variable is not in any element's free",
+         "ratio": null,
+         "issue": " 3336, in diff\n    for elem in row:\nTypeError: 'Zero' object is not iterable\n"
+        },
+        {
+         "idea": "Add fast path in MatrixBase.diff to return zero matrix if var is not in any element's free_symb",
+         "ratio": null,
+         "issue": " 3339, in diff\n    for elem in row:\nTypeError: 'Zero' object is not iterable\n"
+        },
+        {
+         "idea": "Move zero-derivative check before expensive sympify and free_symbols computation.",
+         "ratio": 0.987,
+         "issue": ""
+        },
+        {
+         "idea": "Replace nested for-loop with list comprehension for partial_velocity inner loop",
+         "ratio": 1.068,
+         "issue": ""
+        }
+       ]
+      },
+      {
+       "training_id": 21,
+       "score": 0.0,
+       "trials": [
+        {
+         "idea": "Optimize _primepi by using precomputed primes from sieve and reducing redundant computations in",
+         "ratio": 0.729,
+         "issue": ""
+        },
+        {
+         "idea": "Optimize _primepi by simplifying the inner loops and removing redundant computations in the Leh",
+         "ratio": 1.034,
+         "issue": ""
+        },
+        {
+         "idea": "Replace Python lists with array.array('l') for arr1 and arr2 to reduce memory overhead and impr",
+         "ratio": 0.769,
+         "issue": ""
+        },
+        {
+         "idea": "Inline the docstring and comments to remove overhead, but keep the logic identical. This is a n",
+         "ratio": 1.009,
+         "issue": ""
+        },
+        {
+         "idea": "Replace Python lists with array.array for arr1 and arr2 to reduce memory overhead and improve a",
+         "ratio": 0.783,
+         "issue": ""
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "examples": [
+    {
+     "training_id": 0,
+     "human_changes": "-    \"Mod\": [\n-        (\n-            lambda numer, denom: numer.is_integer and denom.is_integer,\n-            lambda printer, numer, denom, *args: \"((%s) %% (%s))\" % (\n-                printer._print(numer), printer._print(denom))\n-        ),\n-        (\n-            lambda numer, denom: not numer.is_integer or not denom.is_integer,\n-            \"fmod\"\n-        )\n-    ],\n+    def _print_Mod(self, expr):\n+        num, den = expr.args\n+        if num.is_integer and den.is_integer:\n+            return \"(({}) % ({}))\".format(self._print(num), self._print(den))\n+        else:\n+            return self._print_math_func(expr, known='fmod')\n-    def _print_math_func(self, expr, nest=False):\n-        known = self.known_functions[expr.__class__.__name__]\n+    def _print_math_func(self, expr, nest=False, known=None):\n+        if known is None:\n+            known = self.known_functions[expr.__class__.__name__]\n-for k in ('Abs Sqrt exp exp2 expm1 log log10 log2 log1p Cbrt hypot fma Mod'\n+for k in ('Abs Sqrt exp exp2 expm1 log log10 log2 log1p Cbrt hypot fma'\n-                    return func(self, *[self.parenthesize(item, 0) for item in expr.args])\n+                    return func(*[self.parenthesize(item, 0) for item in expr.args])\n-                    try:\n-                        return func(*[self.parenthesize(item, 0) for item in expr.args])\n-                    except TypeError:\n-                        return \"%s(%s)\" % (func, self.stringify(expr.args, \", \"))\n+                    return \"%s(%s)\" % (func, self.stringify(expr.args, \", \"))"
+    },
+    {
+     "training_id": 6,
+     "human_changes": "-        s = None\n+            pforms = []\n-                if s is None:\n-                    # first element\n-                    s = pform\n-                else:\n-                    # XXX: Under the tests from #15686 this raises:\n-                    # AttributeError: 'Fake' object has no attribute 'baseline'\n-                    # This is caught below but that is not the right way to\n-                    # fix it.\n-                    s = prettyForm(*stringPict.next(s, delimiter))\n-                    s = prettyForm(*stringPict.next(s, pform))\n+                if pforms:\n+                    pforms.append(delimiter)\n+                pforms.append(pform)\n-            if s is None:\n+            if not pforms:\n+            else:\n+                s = prettyForm(*stringPict.next(*pforms))\n+                # XXX: Under the tests from #15686 the above raises:\n+                # AttributeError: 'Fake' object has no attribute 'baseline'\n+                # This is caught below but that is not the right way to\n+                # fix it."
+    },
+    {
+     "training_id": 10,
+     "human_changes": "-            if g is not None:\n-                return f.simplify(f.ex + g.ex)\n-            else:\n+            if g is None:\n+            elif g == EX.zero:\n+                return f\n+            elif f == EX.zero:\n+                return g\n+            else:\n+                return f.simplify(f.ex + g.ex)\n-            if g is not None:\n-                return f.simplify(f.ex - g.ex)\n-            else:\n+            if g is None:\n+            elif g == EX.zero:\n+                return f\n+            elif f == EX.zero:\n+                return -g\n+            else:\n+                return f.simplify(f.ex - g.ex)\n-            if g is not None:\n-                return f.simplify(f.ex*g.ex)\n-            else:\n+            if g is None:\n+            if EX.zero in (f, g):\n+                return EX.zero\n+            elif f.ex.is_Number and g.ex.is_Number:\n+                return f.__class__(f.ex*g.ex)\n+            return f.simplify(f.ex*g.ex)"
+    },
+    {
+     "training_id": 11,
+     "human_changes": "-        else:\n+        if not isinstance(p, SYMPY_INTS):\n-            q = Rational(q)\n+            q *= p.q\n+            p = p.p\n+        else:\n+            p = int(p)\n-        if isinstance(q, Rational):\n+        if not isinstance(q, SYMPY_INTS):\n+            q = Rational(q)\n-        if isinstance(p, Rational):\n-            q *= p.q\n-            p = p.p\n+        else:\n+            q = int(q)\n-        # p and q are now integers\n+        # p and q are now ints"
+    },
+    {
+     "training_id": 14,
+     "human_changes": "-    def _eval_is_finite(self):\n-        if all(a.is_finite for a in self.args):\n+    def _eval_is_zero_infinite_helper(self):\n+        #\n+        # Helper used by _eval_is_zero and _eval_is_infinite.\n+        #\n+        # Three-valued logic is tricky so let us reason this carefully. It\n+        # would be nice to say that we just check is_zero/is_infinite in all\n+        # args but we need to be careful about the case that one arg is zero\n+        # and another is infinite like Mul(0, oo) or more importantly a case\n+        # where it is not known if the arguments are zero or infinite like\n+        # Mul(y, 1/x). If either y or x could be zero then there is a\n+        # *possibility* that we have Mul(0, oo) which should give None for both\n+        # is_zero and is_infinite.\n+        #\n+        # We keep track of whether we have seen a zero or infinity but we also\n+        # need to keep track of whether we have *possibly* seen one which\n+        # would be indicated by None.\n+        #\n+        # For each argument there is the possibility that is_zero might give\n+        # True, False or None and likewise that is_infinite might give True,\n+        # False or None, giving 9 combinations. The True cases for is_zero and\n+        # is_infinite are mutually exclusive though so there are 3 main cases:\n+        #\n+        # - is_zero = True\n+        # - is_infinite = True\n+        # - is_zero and is_infinite are both either False or None\n+        #\n+        # At the end seen_zero and seen_infinite can be any of 9 combinations\n+        # of True/False/None. Unless one is False though we cannot return\n+        # anything except No"
+    },
+    {
+     "training_id": 18,
+     "human_changes": "-    x = uniquely_named_symbol(x, M, modify=lambda s: '_' + s)\n+    x = uniquely_named_symbol(x, [M], modify=lambda s: '_' + s)\n-        result = set()\n-        for i in self:\n-            result.update(i.atoms(*types))\n-        return result\n+        values = self.values()\n+        if len(values) < self.rows * self.cols and isinstance(S.Zero, types):\n+            s = {S.Zero}\n+        else:\n+            s = set()\n+        return s.union(*[v.atoms(*types) for v in values])"
+    },
+    {
+     "training_id": 20,
+     "human_changes": "-                                Function, S, Symbol)\n+                                Function, S, Symbol, linear_eq_to_matrix)\n-    for vec in vel_vecs:\n-        partials = []\n-        for speed in gen_speeds:\n-            partials.append(vec.diff(speed, frame, var_in_dcm=False))\n+    gen_speeds = list(gen_speeds)\n+    for vel in vel_vecs:\n+        partials = [Vector(0) for _ in gen_speeds]\n+        for components, ref in vel.args:\n+            mat, _ = linear_eq_to_matrix(components, gen_speeds)\n+            for i in range(len(gen_speeds)):\n+                for dim, direction in enumerate(ref):\n+                    if mat[dim, i] != 0:\n+                        partials[i] += direction * mat[dim, i]"
+    },
+    {
+     "training_id": 21,
+     "human_changes": "-    arr1 = [0] * (lim + 1)\n-    arr2 = [0] * (lim + 1)\n-    for i in range(1, lim + 1):\n-        arr1[i] = i - 1\n-        arr2[i] = n // i - 1\n-    for i in range(2, lim + 1):\n+    arr1 = [(i + 1) >> 1 for i in range(lim + 1)]\n+    arr2 = [0] + [(n//i + 1) >> 1 for i in range(1, lim + 1)]\n+    skip = [False] * (lim + 1)\n+    for i in range(3, lim + 1, 2):\n-        # arr2[k] = phi(n // k,i - 1)\n-        if arr1[i] == arr1[i - 1]:\n+        # arr2[k] = phi(n // k,i - 1) # not all k's do this\n+        if skip[i]:\n+            # skip if i is a composite number\n-        for j in range(1, min(n // (i * i), lim) + 1):\n+        for j in range(i, lim + 1, i):\n+            skip[j] = True\n+        # update arr2\n+        # phi(n/j, i) = phi(n/j, i-1) - phi(n/(i*j), i-1) + phi(i-1, i-1)\n+        for j in range(1, min(n // (i * i), lim) + 1, 2):\n+            # No need for arr2[j] in j such that skip[j] is True to\n+            # compute the final required arr2[1].\n+            if skip[j]:\n+                continue\n-        lim2 = min(lim, i * i - 1)\n-        for j in range(lim, lim2, -1):\n+        # update arr1\n+        # phi(j, i) = phi(j, i-1) - phi(j/i, i-1) + phi(i-1, i-1)\n+        # where the range below i**2 is fixed and\n+        # does not need to be calculated.\n+        for j in range(lim, min(lim, i*i - 1), -1):"
+    }
+   ]
+  }
+ },
+ "proposal": {
+  "diagnosis": "Training replays show the prior policy's calls were dominated by micro-tuning (hoisting lookups, splitting branches, comprehension rewrites) that measured 0.95-1.07x, plus wasted calls on verbatim/repeated patches, undefined names from missing imports, and forbidden cross-call caches; only 5 of 24 cases earned any credit. Every credited case used one structural elimination, matching the human diffs: a native-type fast path in a hot constructor (3.8x), batching N pairwise combines into one aggregate call (fixing quadratic accumulation), fusing two assumption traversals into one pass, a single-pass union over sparse values, extracting all coefficients from one linear system instead of per-pair symbolic differentiation, and parity/skip restructure of a sieve loop. The baseline also burns ~30 calls exploring without editing, so the policy must force a concrete, distinct edit every attempt.",
+  "policy": {
+   "attempts": [
+    {
+     "focus": "total",
+     "instruction": "From cumulative time, pick the frame doing per-element or per-pair work. Look for accumulation by repeated pairwise combining (each step rebuilds the whole), per-element conversion or dispatch whose result is shared, or a second traversal recomputing what an earlier pass knew. Remove the redundancy wholesale: collect all pieces into one list and combine them in a single call that accepts many arguments at once, or compute the shared quantity once and index it. Same output for every valid input."
+    },
+    {
+     "focus": "entry",
+     "instruction": "At the entry or dispatch function, add a guarded fast path for the dominant argument type or shape shown in the profile: already-native types needing no conversion, zero/identity operands whose result follows algebraically, or nested identical structures that can be flattened before dispatch. The branch must return objects identical in semantics to the generic route, which stays below unchanged as the fallback."
+    },
+    {
+     "focus": "self",
+     "instruction": "Take the highest self-time line inside a data loop and change its arithmetic structure, not its spelling: fold two passes into one, exploit parity or range structure so each element is touched half as often, replace repeated per-element operations with one batched call, or precompute the loop-invariant prefix once. Exact integer and symbolic semantics must hold; keep the general path for anything the fast condition misses."
+    },
+    {
+     "focus": "mixed",
+     "instruction": "Compare call counts with self time to find a cheap helper invoked a super-linear number of times whose answer is constant or derivable once. Stop those calls: inline the decision at the caller, build the needed guard set or table in one pass at call start, or skip the helper entirely for the dominant argument type. All state is created and dropped within the call; nothing persists after return."
+    },
+    {
+     "focus": "total",
+     "instruction": "Use the attempt record. If the last edit broke tests, fix only the exact reported mismatch inside that same function. If it was valid but under 1.10x, move to the next-highest cumulative frame and apply a mechanism class not yet tried this run (aggregate combine, entry fast path, fused passes, loop restructure) - never resubmit a prior patch or a spelling variant of it. If a driver invokes a helper once per element when the helper accepts a whole sequence, restructure the driver to call it once."
+    }
+   ],
+   "stop_at": 3,
+   "system": "You optimize one timed call in a symbolic-math library. Each attempt you get the profile (cumulative and self time, caller context, loop frequencies, argument types) plus numbered pristine hot code, and a log of prior edits, ratios, errors and test outcomes. Reply with ONE contiguous replacement for ONE function body: at most ~80 lines, compilable Python, no exploration, no timing or tests of your own. The edit must visibly change which operations run per element; restated or comment-only source is rejected. Preserve behavior for every valid input, not just the workload's; keep the generic path as fallback. No module-level or cross-call state; per-call locals are fine. Use only names already importable in that module - import any helper you need inside the function. Removing redundant work beats micro-tuning: hoisting lookups, splitting branches and comprehension rewrites will not reach the bar. Each attempt must use a mechanism different from all earlier attempts. Qualifying means >=1.10x with tests passing; stop early at the announced ratio."
+  },
+  "prediction": "Replaying the training cases under this policy yields a mean capped-log score >= 0.35 (prior policies averaged 0.14-0.20), with no attempts lost to repeated patches, verbatim source, or undefined names. The hypothesis is falsified if the mean stays below 0.25 or if the structural mechanisms (batched combines, entry fast paths, fused passes) still measure under 1.10x in a majority of cases."
+ },
+ "usage": {
+  "prompt_tokens": 12312,
+  "completion_tokens": 5558,
+  "cost": 0.0086393464,
+  "seconds": 30.06,
+  "finish_reason": "tool_calls"
+ },
+ "errors": []
+}

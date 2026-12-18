@@ -1,0 +1,1 @@
+{"id":11,"status":"ok","score":0.0,"error":null,"result":{"summary":"step limit"},"grade":{"score":0.0,"why":"no_change","summary":"the harness changed no library file"},"wall_seconds":663.74,"calls":30,"prompt_tokens":192280,"completion_tokens":17292,"cost":0.035655,"llm_seconds":651.88,"errors":0}

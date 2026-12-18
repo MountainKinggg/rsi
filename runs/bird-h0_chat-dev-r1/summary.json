@@ -1,0 +1,32 @@
+{
+ "n": 149,
+ "score": 0.094,
+ "status": {
+  "ok": 112,
+  "bad_output": 37
+ },
+ "calls_per_task": 1.0,
+ "prompt_tokens_per_task": 1221,
+ "completion_tokens_per_task": 6272,
+ "cost_usd": 0.906,
+ "wall_seconds_per_task": 246.4,
+ "passed": [
+  50,
+  51,
+  53,
+  99,
+  118,
+  125,
+  202,
+  228,
+  244,
+  333,
+  361,
+  382,
+  435,
+  452
+ ],
+ "harness": "h0_chat",
+ "elapsed_seconds": 2409.9,
+ "workers": 16
+}

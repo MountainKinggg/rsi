@@ -1,0 +1,1 @@
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":4646,"completion_tokens":8000,"cost":0.0080646,"seconds":49.0,"finish_reason":"length"},"column_docs_sha256":"95fe0b34bb7f3e53c509f5d716ed494a075a8641941a979a7d42072e33dc02f2"}

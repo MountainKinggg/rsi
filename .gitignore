@@ -1,0 +1,8 @@
+.env
+__pycache__/
+data/
+runs/*/scratch/
+tests/rsi-test-*/
+runs/.reservations
+runs/**/scratch/
+.DS_Store

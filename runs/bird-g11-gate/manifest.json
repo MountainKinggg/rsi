@@ -1,0 +1,58 @@
+{
+ "harness_sha256": "52c6985005f50de38d6dfb9322559c633c6b2001072afbe4c71b9290b993961c",
+ "tasks": [
+  50,
+  52,
+  74,
+  76,
+  79,
+  86,
+  88,
+  104,
+  109,
+  113,
+  118,
+  124,
+  130,
+  141,
+  142,
+  199,
+  204,
+  213,
+  214,
+  222,
+  226,
+  227,
+  234,
+  239,
+  243,
+  247,
+  248,
+  252,
+  254,
+  258,
+  271,
+  291
+ ],
+ "bench": "bird",
+ "executor": {
+  "model": "qwen/qwen3.6-35b-a3b",
+  "provider": {
+   "order": [
+    "DeepInfra",
+    "AkashML",
+    "Ambient"
+   ],
+   "quantizations": [
+    "fp8"
+   ],
+   "require_parameters": true
+  }
+ },
+ "limits": {
+  "task_seconds": 600,
+  "max_calls": 16,
+  "max_tokens": 250000,
+  "max_output": 8000
+ }
+}

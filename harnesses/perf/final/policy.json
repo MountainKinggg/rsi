@@ -1,0 +1,26 @@
+{
+ "attempts": [
+  {
+   "focus": "total",
+   "instruction": "Rank frames by cumulative time and cross-check loop frequencies to find the dominant subtree that runs once per element. Remove whole work from that loop: hoist construction of loop-invariant objects (instances, dicts, tables, bound methods) above the loop, or drop a per-element helper call whose result is loop-invariant. Use the shown argument types and shapes to keep every valid input correct. Rewrite that one function only."
+  },
+  {
+   "focus": "self",
+   "instruction": "Take the highest self-time line and its loop frequency. Replace the pattern around it, not its spelling: repeated linear membership scans become one dict or set built per call and then indexed, per-iteration dict or list rebuilds become a single pass, invariant pure computations move above the loop. The number of operations per iteration must shrink."
+  },
+  {
+   "focus": "entry",
+   "instruction": "Study the entry stack and caller context for a fast path the caller is missing: a common argument type or shape still routed through the generic handler, per-element setup that can run once at entry, or repeated sub-calls that can be batched into one pass with identical output. Add that branch and the batched pass, keeping the generic route for all other inputs."
+  },
+  {
+   "focus": "mixed",
+   "instruction": "Weigh call counts against self time to find a cheap method invoked a super-linear number of times. Stop those calls: resolve names or values once per call into locals, bind methods before the loop, or restructure the caller so the inner call is skipped for the common argument type. Nothing may persist after the call returns."
+  },
+  {
+   "focus": "total",
+   "instruction": "Use the failure summary. If tests failed, fix only the exact reported mismatch inside that same function. If the patch was valid but under 1.10x, pick the next cumulative-time frame not yet rewritten and apply a mechanism unlike any earlier attempt. If every idea for a frame was rejected as unchanged, change the hot loop data layout, for example accumulate into a preallocated structure instead of appending."
+  }
+ ],
+ "stop_at": 3,
+ "system": "You optimize one timed call in a library checkout. Each attempt you receive the profile (hot stack, hot line, loop frequencies, caller context, argument types and shapes) plus pristine source. Reply with ONE complete replacement for ONE function: a brief edit, never an essay, no exploration, no timing or tests of your own. Preserve behavior for every valid input, not just the workload arguments. The patch must visibly change which operations run per element; restated code is rejected before timing. No global or cross-call caches, no workload-specific constants, no skipped checks, no test edits. 1.10x minimum, early exit at 3x."
+}

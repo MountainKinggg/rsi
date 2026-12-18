@@ -1,0 +1,129 @@
+{
+ "seeds": [
+  11,
+  29,
+  47,
+  71
+ ],
+ "rows": [
+  {
+   "run": "perf-final-test-r1",
+   "id": 15,
+   "patch_sha256": "c0709edada1255c8f798a022d978d6a60e947a3c03365b2739c9b994c70798c1",
+   "checks": [
+    {
+     "input": "11",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "29",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "47",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "71",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    }
+   ]
+  },
+  {
+   "run": "perf-final-test-r2",
+   "id": 15,
+   "patch_sha256": "f50f4c431f3447d292e0366911c3ee657a11b411a6b3552cfed339b9f7fbc6b9",
+   "checks": [
+    {
+     "input": "11",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "29",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "47",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "71",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    }
+   ]
+  },
+  {
+   "run": "perf-final-test-r3",
+   "id": 16,
+   "patch_sha256": "39f0cabe0f35b35e0a47fd5231f06b56a82ec05e2fd50171ae28c060db0d8eb5",
+   "checks": [
+    {
+     "input": "recorded",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true,
+     "original": "Matrix([[(a + b)/(a**2 + a*b - b**2), -b/(a**2 + a*b - b**2)], [-b/(a**2 + a*b - b**2), a/(a**2 + a*b - b**2)]])",
+     "edited": "Matrix([[(a + b)/(a*(a + b) - b**2), -b/(a*(a + b) - b**2)], [-b/(a*(a + b) - b**2), a/(a*(a + b) - b**2)]])"
+    },
+    {
+     "input": "numeric",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "mixed",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "rational",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "singular",
+     "same_value": true,
+     "pristine_check": true,
+     "edited_check": true
+    },
+    {
+     "input": "expanded singular",
+     "same_value": false,
+     "pristine_check": true,
+     "edited_check": false,
+     "before": "NonInvertibleMatrixError",
+     "after": "Matrix([[zoo, zoo], [zoo, zoo]])"
+    },
+    {
+     "input": "trig singular",
+     "same_value": false,
+     "pristine_check": true,
+     "edited_check": false,
+     "before": "NonInvertibleMatrixError",
+     "after": "Matrix([[-1/(sin(a)**2 + cos(a)**2 - 1), 1/(sin(a)**2 + cos(a)**2 - 1)], [(sin(a)**2 + cos(a)**2)/(sin(a)**2 + cos(a)**2 - 1), -1/(sin(a)**2"
+    }
+   ]
+  }
+ ],
+ "frozen_sha256": "dd6a9a6b9b0d64a1708fcd43ec0c32d52090f073f05f403876a7ec458d18847f",
+ "method": "On the determinant task compare expanded polynomials and a second determinant on four seeded inputs. For matrix inverses compare canceled entries, identity products and known singular cases."
+}

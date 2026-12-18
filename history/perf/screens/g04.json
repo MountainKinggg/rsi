@@ -1,0 +1,82 @@
+{
+ "parent": "h1_baseline",
+ "candidate": "g04",
+ "split": "dev",
+ "parent_repeats": 1,
+ "parent_sha256": "b20fdbeb2537355a2da5d65804466ffdd0d465f28dd70c9172b595ea561d90a2",
+ "candidate_sha256": "dd6a9a6b9b0d64a1708fcd43ec0c32d52090f073f05f403876a7ec458d18847f",
+ "screen": {
+  "decision": "confirm",
+  "reason": "score (0.1765 vs 0.1250, 1 vs 1 runs)",
+  "measured": {
+   "parent": {
+    "tasks": 8,
+    "repeats": 1,
+    "scores": [
+     0.125
+    ],
+    "mean": 0.125,
+    "sd": null,
+    "status": {
+     "ok": 8
+    },
+    "outcomes": {
+     "no_change": 7,
+     "full": 1
+    },
+    "cost": 0.0524185,
+    "calls": 29.875,
+    "wall_seconds": 450.515,
+    "prompt_tokens": 275765.375,
+    "completion_tokens": 26149.375
+   },
+   "candidate": {
+    "tasks": 8,
+    "repeats": 1,
+    "scores": [
+     0.1765
+    ],
+    "mean": 0.1765,
+    "sd": null,
+    "status": {
+     "ok": 8
+    },
+    "outcomes": {
+     "no_change": 4,
+     "partial": 3,
+     "full": 1
+    },
+    "cost": 0.012428375,
+    "calls": 5.75,
+    "wall_seconds": 152.49875,
+    "prompt_tokens": 24829.5,
+    "completion_tokens": 10468.875
+   },
+   "paired": {
+    "n": 8,
+    "control": 0.125,
+    "candidate": 0.1765,
+    "delta": 0.0515,
+    "ci95": [
+     -0.26225,
+     0.394
+    ],
+    "positive_share": 0.6457,
+    "first_fixed": 3,
+    "first_broken": 0,
+    "stable_fixed": 3,
+    "stable_broken": 0,
+    "within_control_flips": 0,
+    "within_candidate_flips": 0
+   },
+   "parent_dev": [
+    0.125
+   ],
+   "candidate_dev": [
+    0.1765
+   ],
+   "parent_cost_per_task": 0.0524185,
+   "candidate_cost_per_task": 0.012428375
+  }
+ }
+}

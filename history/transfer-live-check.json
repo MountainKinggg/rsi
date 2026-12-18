@@ -1,0 +1,29 @@
+{
+  "created_utc": "2026-12-17T02:11:30+00:00",
+  "version": "final2",
+  "sha256": "7530eeb06b58060b31e9ac8b88ecfeb1474db9c12cc0e8dbfdab4c71a2a86494",
+  "purpose": "Check the live deployment path and actual cost on a small fixed sample. The primary paired comparison is unchanged. No selection or pooling with main results.",
+  "scope": "The full paired evaluation was already in progress before this plan. These are public questions, not a blind evaluation. No outcome enters the sample selection.",
+  "sample": "Within each new database sort test_unseen question IDs by SHA-256 of UTF-8 2026:live:<id> and keep the first three. Repeat three times without sharing or reusing any calls.",
+  "by_database": {
+    "european_football_2": [
+      186,
+      167,
+      184
+    ],
+    "student_club": [
+      324,
+      329,
+      299
+    ],
+    "toxicology": [
+      499,
+      475,
+      495
+    ]
+  },
+  "repeats": 3,
+  "minimum_balance": 0.4,
+  "budget": "Begin only if at least USD 0.40 of the project cap remains after primary evaluations. A hard stop may leave the check incomplete. Keep all charges. Never turn a partial run into a score.",
+  "verification": "First-stage SQL must be supported by an action and match its recorded digest. Validate any changed SQL against a live review action. Count every attempt, including fallback or error. Report aggregate outcomes only after all 27 attempts."
+}

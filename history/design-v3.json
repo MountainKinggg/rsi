@@ -1,0 +1,19 @@
+{
+  "created_utc":"2026-12-16T23:52:22Z",
+  "purpose":"Prospective decisions for new candidates. Leave earlier decisions intact.",
+  "first_candidates":{"perf":"g02","bird":"g07"},
+  "splits":{"perf":["train","dev"],"bird":["train2","dev2"]},
+  "screen":"One full development pass must clear the effect or efficiency margin against the available parent mean. No retries after a failed screen.",
+  "confirm_runs":{"perf":3,"bird":2},
+  "holdout_runs":3,
+  "absolute_gain":0.02,
+  "bootstrap_positive_share":0.90,
+  "draws":10000,
+  "seed":2026,
+  "max_score_loss_if_cheaper":0.005,
+  "cost_ratio_if_cheaper":0.70,
+  "regressions":"A stable loss goes from positive on all parent runs to zero on all candidate runs. A stable fix is the reverse. Reject when stable losses exceed half of stable fixes. Report first-run changes separately.",
+  "splits_note":"SQL dev2 is a reuse of development data, including 50 earlier train questions. The two SQL tests and the seven perf test tasks remain outside search. Never change the test splits, select on test results, or rerank after viewing them.",
+  "exceptions":"Interrupted evaluations without a summary have no decision. Archive the original traces and account for all spend. Do not turn an incomplete measurement into a score.",
+  "budget_usd":38.0
+}

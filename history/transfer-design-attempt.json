@@ -1,0 +1,14 @@
+{
+  "tag": "design-bird-g18",
+  "stage": "design only",
+  "source": "g02",
+  "prompt": "Use training evidence to design a precise, inexpensive error-correction strategy for a small SQLite model. Your strategy must transfer to unfamiliar vocabulary. The initial solver has already explored the database and submitted an answer. An unfinished solver may instead have returned only an exploratory query. Unacknowledged diagnostics were usually wrong in training. Prior free-form review explanations sometimes consumed the whole response, so the new tools require only short structured fields.\n\nThe new first call defines exact requested columns and entity keys, and designs up to two diagnostic SELECTs. The second call sees the proposed requirements, prior query and result, stored column meanings and diagnostic output. It either keeps the original or supplies a complete corrected query. The host discards execution errors and changes which conflict with the planned column count. Give a short system instruction and a precise transferable SQL skill for each call (draft, verify). Each instruction should fit in 100 words. No names or values taken from any training example. Prefer preserving valid filters, precision, projected columns and ties unless a requirement is demonstrably violated.\n\nChoose conditional to review unfinished answers, long exploration, complex requests and risky aggregation only, duel to specify each answer before seeing the initial SQL, or review to plan with the original SQL visible. Use focused or compact schema. Demonstrate how to tell an entity-level aggregate from a row-level aggregate, when to challenge a many-to-one or many-to-many join, and how to avoid changing correct text or numeric comparisons. Never request explanations. Call propose_policy.\n",
+  "result": "A parallel training-only design request began before g17 was confirmed. Three charged GLM replies had no tool call. No candidate, task evaluation or decision was produced. Search stopped after the accepted g17 confirmation.",
+  "cost_usd": 0.0555472567,
+  "attempts": 3,
+  "completion_tokens": [
+    12800,
+    12800,
+    12800
+  ]
+}

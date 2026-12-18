@@ -1,0 +1,13 @@
+{
+ "name": "final2",
+ "snapshot": {
+  "source": "g17",
+  "sha256": "7530eeb06b58060b31e9ac8b88ecfeb1474db9c12cc0e8dbfdab4c71a2a86494",
+  "frozen_at": "2026-12-17T02:09:14Z"
+ },
+ "plan_sha256": "e3758bb90c29443ed3018bbac464ff2f47f970f8f4b7cd7230efb5bc96ff05f0",
+ "original_sha256": "1ae2b02b842a459315fd7a7cb516065a3faf8eba0cb1e9989636475df445c8b6",
+ "screen_sha256": "eaa6b80277f85cf100bce661be750b8277f340c007663ec4f356a4090c7b87b1",
+ "status": "Public follow-up, no selection on subsequent holdout results",
+ "measurement": "Three original first-stage draws with SQLite re-execution and new Qwen review calls. The full two-stage cost counts the original usage once per answer."
+}

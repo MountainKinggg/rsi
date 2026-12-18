@@ -1,0 +1,3 @@
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2287,"completion_tokens":2600,"cost":0.0026987,"seconds":23.75,"finish_reason":"length"}}
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2279,"completion_tokens":2600,"cost":0.0026979,"seconds":21.1,"finish_reason":"length"}}
+{"new_messages":[],"response":{"role":"assistant","content":"","tool_calls":[]},"usage":{"prompt_tokens":2092,"completion_tokens":2600,"cost":0.0026792,"seconds":21.06,"finish_reason":"length"}}

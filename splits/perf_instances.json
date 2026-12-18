@@ -1,0 +1,286 @@
+[
+ {
+  "id": 0,
+  "instance_id": "sympy__sympy-15379",
+  "workload": "import timeit\nimport statistics\n\nimport sympy as sy\nfrom sympy import symbols, Mod, ccode\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global x, foo\n    clear_cache()\n    x = sy.Symbol('x')\n    foo = sy.Function('foo')\n\ndef workload():\n    global x, foo\n    sy.ccode(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(foo(x))))))))))))), user_functions={'foo':'foo'})\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/printing/tests/test_theanocode.py",
+   "sympy/printing/tests/test_conventions.py",
+   "sympy/printing/tests/test_dot.py",
+   "sympy/printing/tests/test_gtk.py",
+   "sympy/printing/tests/test_cxxcode.py",
+   "sympy/printing/tests/test_mathml.py"
+  ],
+  "created_at": "2018-10-11T19:54:24Z"
+ },
+ {
+  "id": 1,
+  "instance_id": "sympy__sympy-16134",
+  "workload": "import timeit\nimport statistics\nfrom sympy import Or\nfrom sympy.abc import a, b, c, d, e, f, g, h, i\nfrom sympy.logic.boolalg import simplify_logic\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()\n\ndef workload():\n    _ = simplify_logic(Or(a,b,c,d,e,f,g,h,i))\n    \nruntimes = timeit.repeat(workload, number=1, repeat=10, setup = setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/logic/tests/test_boolalg.py"
+  ],
+  "created_at": "2019-03-02T12:28:32Z"
+ },
+ {
+  "id": 2,
+  "instance_id": "sympy__sympy-19270",
+  "workload": "import timeit\nimport statistics\nfrom sympy import Symbol, exp, Integral\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global x\n    clear_cache()\n    x = Symbol('x')\n\ndef workload():\n    global x\n    _ = Integral(x**100*exp(x), x).doit(risch=True)\n\nruntimes = timeit.repeat(workload, number=1, repeat=100, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/polys/tests/test_constructor.py",
+   "sympy/polys/tests/test_polyoptions.py",
+   "sympy/polys/tests/test_galoistools.py",
+   "sympy/polys/tests/test_dispersion.py",
+   "sympy/polys/tests/test_euclidtools.py",
+   "sympy/polys/tests/test_monomials.py"
+  ],
+  "created_at": "2020-05-07T22:25:14Z"
+ },
+ {
+  "id": 3,
+  "instance_id": "sympy__sympy-20228",
+  "workload": "import timeit\nimport statistics\n\nfrom sympy import sympify\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()\n\ndef workload():\n    b = sympify('sign(((a * b) ** 200))')\n    \nruntimes = timeit.repeat(workload, number=1, repeat=10, setup = setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/functions/elementary/tests/test_integers.py",
+   "sympy/functions/elementary/tests/test_interface.py",
+   "sympy/functions/elementary/tests/test_complexes.py",
+   "sympy/functions/elementary/tests/test_miscellaneous.py",
+   "sympy/functions/elementary/tests/test_hyperbolic.py",
+   "sympy/functions/elementary/tests/test_piecewise.py"
+  ],
+  "created_at": "2020-10-08T05:05:40Z"
+ },
+ {
+  "id": 4,
+  "instance_id": "sympy__sympy-20384",
+  "workload": "import timeit\nimport statistics\nfrom sympy import *\nfrom sympy.polys.domainmatrix import DomainMatrix\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global p\n    clear_cache()\n    a, b, c, d, e, f, g, h, i, j = symbols('a:j')\n\n    M = DomainMatrix.from_list_sympy(10, 10, [\n    [3 - 4*a,      -2,       0,       0,       0,       0,       0,       0,       0,       0],\n    [     -2, 3 - 4*b,      -2,       0,       0,       0,       0,       0,       0,       0],\n    [      0,      -2, 3 - 4*c,      -2,       0,       0,       0,       0,       0,       0],\n    [      0,       0,      -2, 3 - 4*d,      -2,       0,       0,       0,       0,       0],\n    [      0,       0,       0,      -2, 3 - 4*e,      -2,       0,       0,       0,       0],\n    [      0,       0,       0,       0,      -2, 3 - 4*f,      -2,       0,       0,       0],\n    [      0,       0,       0,       0,       0,      -2, 3 - 4*g,      -2,       0,       0],\n    [      0,       0,       0,       0,       0,       0,      -2, 3 - 4*h,      -2,       0],\n    [      0,       0,       0,       0,       0,       0,       0,      -2, 3 - 4*i,      -2],\n    [      0,       0,       0,       0,       0,       0,       0,       0,      -1, 3 - 4*j]])\n\n    p = M.charpoly()\n\n\ndef workload():\n    global p\n    _ = pretty(p)\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/printing/tests/test_conventions.py",
+   "sympy/printing/tests/test_dot.py",
+   "sympy/printing/tests/test_precedence.py",
+   "sympy/printing/tests/test_tensorflow.py",
+   "sympy/printing/tests/test_pycode.py",
+   "sympy/printing/tests/test_jscode.py"
+  ],
+  "created_at": "2020-11-05T18:18:30Z"
+ },
+ {
+  "id": 5,
+  "instance_id": "sympy__sympy-20989",
+  "workload": "import timeit\nimport statistics\nfrom sympy import *\n\ndef setup():\n    global t\n    t = Symbol('t')\n\ndef workload():\n    global t\n    _ = integrate(\n        (sin(t)**2) * sqrt(3 * sin(t)**2 + 1),\n        (t, 0, 2*pi)\n    )\n\nruntimes = timeit.repeat(workload, number=1, repeat=5, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/polys/tests/test_densearith.py",
+   "sympy/polys/tests/test_orthopolys.py",
+   "sympy/integrals/tests/test_lineintegrals.py",
+   "sympy/polys/tests/test_rings.py",
+   "sympy/polys/tests/test_densetools.py",
+   "sympy/polys/tests/test_pythonrational.py"
+  ],
+  "created_at": "2021-02-21T21:05:28Z"
+ },
+ {
+  "id": 6,
+  "instance_id": "sympy__sympy-21169",
+  "workload": "import timeit\nimport statistics\nfrom sympy import symbols, sqrt\nfrom sympy import linsolve\nfrom sympy.printing.pretty.pretty import PrettyPrinter\nfrom sympy import pretty\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global s\n    clear_cache()\n    xs = symbols('x:1000')\n    eqs = [x1 + sqrt(2)*x2 for x1, x2 in zip(xs[:-1], xs[1:])]\n    eqs.append(xs[-1] - sqrt(3))\n    s = linsolve(eqs, xs)\n\ndef workload():\n    global s\n    _ = pretty(s)\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/printing/pretty/tests/test_pretty.py"
+  ],
+  "created_at": "2021-03-25T22:32:56Z"
+ },
+ {
+  "id": 7,
+  "instance_id": "sympy__sympy-21391",
+  "workload": "import timeit\nimport statistics\nimport sympy\nfrom sympy.matrices.dense import randMatrix\nfrom sympy.polys.matrices import DomainMatrix\nfrom sympy import I\n\ndef setup():\n    global dM\n    M = randMatrix(100) + randMatrix(100)*I/3\n    dM = DomainMatrix.from_Matrix(M)\n\ndef workload():\n    global dM\n    _ = dM**2\n    \n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/polys/tests/test_polyclasses.py",
+   "sympy/polys/domains/tests/test_polynomialring.py",
+   "sympy/polys/tests/test_distributedmodules.py",
+   "sympy/polys/tests/test_polyoptions.py",
+   "sympy/polys/tests/test_rationaltools.py",
+   "sympy/polys/tests/test_solvers.py"
+  ],
+  "created_at": "2021-04-26T23:18:41Z"
+ },
+ {
+  "id": 8,
+  "instance_id": "sympy__sympy-21455",
+  "workload": "import timeit\nimport statistics\nfrom sympy.assumptions.ask import Q, ask\nfrom sympy.abc import x\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()    \n\ndef workload():\n    ask(Q.real(x), Q.positive(x))\n\nruntimes = timeit.repeat(workload, number=5, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/assumptions/tests/test_assumptions_2.py",
+   "sympy/assumptions/tests/test_sathandlers.py",
+   "sympy/assumptions/tests/test_wrapper.py",
+   "sympy/assumptions/tests/test_context.py",
+   "sympy/assumptions/tests/test_matrices.py",
+   "sympy/assumptions/tests/test_satask.py"
+  ],
+  "created_at": "2021-05-10T23:44:51Z"
+ },
+ {
+  "id": 9,
+  "instance_id": "sympy__sympy-21501",
+  "workload": "import timeit\nimport statistics\nimport random\nfrom sympy.polys.matrices import DomainMatrix\nfrom sympy import Matrix\nfrom sympy.polys.specialpolys import random_poly\nfrom sympy.abc import x, y\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global M, dM\n    clear_cache()\n    random.seed(42)\n    M = Matrix([[random_poly(x, 2, -5, 5)/random_poly(y, 2, -5, 5) for _ in range(4)] for _ in range(4)])\n    dM = DomainMatrix.from_Matrix(M)\n\ndef workload():\n    global dM\n    _ = dM.det()\n\nruntimes = timeit.repeat(workload, number=1, repeat=25, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/polys/matrices/tests/test_sdm.py",
+   "sympy/polys/matrices/tests/test_ddm.py",
+   "sympy/polys/matrices/tests/test_dense.py",
+   "sympy/polys/matrices/tests/test_domainmatrix.py"
+  ],
+  "created_at": "2021-05-22T01:25:11Z"
+ },
+ {
+  "id": 10,
+  "instance_id": "sympy__sympy-21543",
+  "workload": "import timeit\nimport statistics\nfrom sympy import symbols, ExpressionDomain, exp, Integral\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global I\n    clear_cache()\n    z1, z2 = symbols('z1, z2')\n    I = Integral(exp(-0.5*(((-1/z1)+1.39)**2+((-1/z2)+1.23)**2))*(1/(z1**2))*(1/(z2**2)),(z1,0,1),(z2,0,1))\n\ndef workload():\n    global I\n    I.doit()\n\nruntimes = timeit.repeat(workload, number=1, repeat=3, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/polys/tests/test_densetools.py",
+   "sympy/polys/tests/test_rings.py",
+   "sympy/polys/tests/test_polytools.py",
+   "sympy/polys/tests/test_ring_series.py",
+   "sympy/polys/tests/test_numberfields.py",
+   "sympy/polys/tests/test_polyroots.py"
+  ],
+  "created_at": "2021-05-28T22:14:29Z"
+ },
+ {
+  "id": 11,
+  "instance_id": "sympy__sympy-21954",
+  "workload": "import timeit\nimport statistics\nfrom sympy import Rational, Integer\nfrom fractions import Fraction\n\nfrom sympy.ntheory.generate import sieve\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global p\n    clear_cache()\n    p = sieve[1:1000]\n\ndef workload():\n    global p\n    ok = [Rational(pi, 1000) for pi in p] \n\nruntimes = timeit.repeat(workload, number=1, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/core/tests/test_singleton.py",
+   "sympy/core/tests/test_rules.py",
+   "sympy/core/tests/test_logic.py",
+   "sympy/core/tests/test_multidimensional.py",
+   "sympy/core/tests/test_trace.py",
+   "sympy/core/tests/test_kind.py"
+  ],
+  "created_at": "2021-08-26T11:23:00Z"
+ },
+ {
+  "id": 12,
+  "instance_id": "sympy__sympy-23696",
+  "workload": "import timeit\nimport statistics\n\nfrom sympy.integrals.manualintegrate import manualintegrate\nfrom sympy.core.symbol import symbols\nfrom sympy.core.cache import clear_cache\n\nx, y, z, u, n, a, b, c, d, e = symbols('x y z u n a b c d e')\n\ndef setup():\n    clear_cache()\n\ndef workload():\n    manualintegrate(x, x)\n\nruntimes = timeit.repeat(workload, number=1, repeat=1000)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))\n",
+  "tests": [
+   "sympy/integrals/tests/test_singularityfunctions.py",
+   "sympy/integrals/tests/test_lineintegrals.py",
+   "sympy/integrals/tests/test_trigonometry.py",
+   "sympy/integrals/tests/test_rationaltools.py",
+   "sympy/integrals/tests/test_deltafunctions.py",
+   "sympy/integrals/tests/test_risch.py"
+  ],
+  "created_at": "2022-06-27T21:00:55Z"
+ },
+ {
+  "id": 13,
+  "instance_id": "sympy__sympy-24313",
+  "workload": "import timeit\nimport statistics\n\nfrom sympy.utilities.iterables import necklaces\nfrom sympy.core.cache import clear_cache\n\n\ndef setup():\n    clear_cache()\n\ndef workload():\n    sum(1 for n in range(12) for k in range(12-n) for p in necklaces(n,k))\n\nruntimes = timeit.repeat(workload, number=1, repeat=5)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))\n",
+  "tests": [
+   "sympy/utilities/tests/test_iterables.py"
+  ],
+  "created_at": "2022-11-26T12:05:34Z"
+ },
+ {
+  "id": 14,
+  "instance_id": "sympy__sympy-24485",
+  "workload": "import timeit\nimport statistics\n\nfrom sympy import symbols, Mul\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global m\n    clear_cache()\n    m = Mul(*symbols('x:1000'))\n\ndef workload():\n    global m\n    m.is_zero\n\nruntimes = timeit.repeat(workload, number=1, repeat=26, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes[-25:]))\nprint(\"Std Dev:\", statistics.stdev(runtimes[-25:]))\n",
+  "tests": [
+   "sympy/core/tests/test_rules.py",
+   "sympy/core/tests/test_containers.py",
+   "sympy/core/tests/test_eval.py",
+   "sympy/core/tests/test_traversal.py",
+   "sympy/core/tests/test_truediv.py",
+   "sympy/core/tests/test_equal.py"
+  ],
+  "created_at": "2023-01-09T14:36:13Z"
+ },
+ {
+  "id": 15,
+  "instance_id": "sympy__sympy-24884",
+  "workload": "import timeit\nimport statistics\n\n\nfrom sympy.core.cache import clear_cache\nfrom sympy.matrices import randMatrix\nfrom sympy.polys.matrices.ddm import DDM\nfrom sympy.core.backend import symbols\n\ndef mu(X):\n    n = X.shape[0]\n    zero = X.domain.zero\n\n    total = zero\n    diag_sums = [zero]\n    for i in reversed(range(1, n)):\n        total -= X[i][i]\n        diag_sums.append(total)\n    diag_sums = diag_sums[::-1]\n\n    elems = [[zero]*i + [diag_sums[i]] + X_i[i+1:] for i, X_i in enumerate(X)]\n\n    return DDM(elems, X.shape, X.domain)\n\ndef make_F_A(A):\n    return lambda X: mu(X).matmul(A)\n\ndef det_div_free(A):\n    Addm = A._rep.to_dense().rep\n\n    n = Addm.shape[0]\n    F_A = make_F_A(Addm)\n\n    Fn1 = Addm\n    for _ in range(n-1):\n        Fn1 = F_A(Fn1)\n\n    detA = Fn1[0][0]\n    if n % 2 == 0:\n        detA = -detA\n\n    return Addm.domain.to_sympy(detA)\n\ndef setup():\n    global M\n    clear_cache()\n    x, y = symbols('x y')\n    M = randMatrix(5)*x + randMatrix(5)*y\n\ndef workload():\n    global M\n    ok = det_div_free(M)\n\nruntimes = timeit.repeat(workload, number=1, repeat=25, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))\n",
+  "tests": [
+   "sympy/core/tests/test_truediv.py",
+   "sympy/core/tests/test_equal.py",
+   "sympy/core/tests/test_random.py",
+   "sympy/core/tests/test_operations.py",
+   "sympy/core/tests/test_logic.py",
+   "sympy/core/tests/test_eval.py"
+  ],
+  "created_at": "2023-03-09T17:26:34Z"
+ },
+ {
+  "id": 16,
+  "instance_id": "sympy__sympy-25452",
+  "workload": "import timeit\nimport statistics\nfrom sympy import symbols, Matrix\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global Z\n\n    clear_cache()\n    a, b = symbols('a b')\n    Z = Matrix([[a, b],\n            [b, a + b]])\n\ndef workload():\n    global Z\n    _ = Z.inv()\n    \nruntimes = timeit.repeat(workload, number=1, repeat=100, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/polys/matrices/tests/test_nullspace.py",
+   "sympy/polys/matrices/tests/test_inverse.py",
+   "sympy/polys/matrices/tests/test_rref.py",
+   "sympy/matrices/tests/test_subspaces.py",
+   "sympy/matrices/tests/test_decompositions.py",
+   "sympy/matrices/tests/test_solvers.py"
+  ],
+  "created_at": "2023-07-31T14:00:44Z"
+ },
+ {
+  "id": 17,
+  "instance_id": "sympy__sympy-25631",
+  "workload": "import timeit\nimport statistics\nimport sympy\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()\n    sympy.sieve._reset()\n\ndef workload():\n    _ = list(sympy.sieve.totientrange(10**7, 2 * 10**7))\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/ntheory/tests/test_generate.py"
+  ],
+  "created_at": "2023-09-05T06:31:24Z"
+ },
+ {
+  "id": 18,
+  "instance_id": "sympy__sympy-26057",
+  "workload": "import timeit\nimport statistics\nfrom sympy import randMatrix\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global M\n    clear_cache()\n    M = randMatrix(1000, percent=0.1)\n\ndef workload():\n    global M\n    _ = M.charpoly()\n\nruntimes = timeit.repeat(workload, number=1, repeat=10, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/matrices/tests/test_immutable.py",
+   "sympy/matrices/tests/test_sparse.py",
+   "sympy/matrices/tests/test_commonmatrix.py",
+   "sympy/matrices/tests/test_solvers.py",
+   "sympy/matrices/tests/test_eigen.py",
+   "sympy/matrices/tests/test_determinant.py"
+  ],
+  "created_at": "2024-01-10T14:14:10Z"
+ },
+ {
+  "id": 19,
+  "instance_id": "sympy__sympy-26063",
+  "workload": "import timeit\nimport statistics\nfrom sympy import eye, ones\nfrom sympy.core.cache import clear_cache\n\ndef workload():\n    global sol\n\n    clear_cache()\n    sol = eye(1000).solve(ones(1000, 1))\n\nruntimes = timeit.repeat(workload, number=1, repeat=10)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/matrices/expressions/tests/test_trace.py",
+   "sympy/matrices/tests/test_solvers.py",
+   "sympy/matrices/expressions/tests/test_derivatives.py",
+   "sympy/matrices/tests/test_matrixbase.py",
+   "sympy/matrices/tests/test_matrices.py"
+  ],
+  "created_at": "2024-01-11T17:18:58Z"
+ },
+ {
+  "id": 20,
+  "instance_id": "sympy__sympy-26367",
+  "workload": "import timeit\nimport statistics\nfrom sympy.physics.mechanics.models import n_link_pendulum_on_cart\nfrom sympy.physics.mechanics import partial_velocity\nfrom sympy.physics.vector import ReferenceFrame\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    clear_cache()\n    global fr, vr, frame\n    kanes = n_link_pendulum_on_cart(n=10, cart_force=True, joint_torques=False)\n\n    fr = [f for (_, f) in kanes.forcelist]\n    vr = kanes.u\n    frame = ReferenceFrame('N')\n\ndef workload():\n    global fr, vr, frame\n    partial_velocity(fr, vr, frame)\n\nruntimes = timeit.repeat(workload, number=1, repeat=100, setup = setup)\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/physics/vector/tests/test_functions.py"
+  ],
+  "created_at": "2024-03-18T13:06:22Z"
+ },
+ {
+  "id": 21,
+  "instance_id": "sympy__sympy-26710",
+  "workload": "import timeit\nimport statistics\nimport sympy\nfrom sympy.ntheory.generate import _primepi\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global n\n    n = 10**6\n    clear_cache()\n\ndef workload():\n    global n\n    _ = _primepi(n)    \n\nruntimes = timeit.repeat(workload, number=1, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/ntheory/tests/test_generate.py"
+  ],
+  "created_at": "2024-06-16T09:41:18Z"
+ },
+ {
+  "id": 22,
+  "instance_id": "sympy__sympy-27051",
+  "workload": "import timeit\nimport statistics\nimport sympy\nfrom sympy import prime\n\nfrom sympy.core.cache import clear_cache\n\ndef setup():\n    global n\n    n = 10  # n < 1000\n    clear_cache()\n\ndef workload():\n    global n\n    _ = [prime(i) for i in range(1, n + 1)]\n\nruntimes = timeit.repeat(workload, number=1, repeat=1000, setup=setup)\n\nprint(\"Mean:\", statistics.mean(runtimes))\nprint(\"Std Dev:\", statistics.stdev(runtimes))",
+  "tests": [
+   "sympy/ntheory/tests/test_generate.py"
+  ],
+  "created_at": "2024-09-09T12:51:12Z"
+ }
+]

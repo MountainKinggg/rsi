@@ -1,0 +1,78 @@
+[
+ {
+  "harness": "h1_baseline",
+  "split": "test_seen",
+  "n": 150,
+  "runs": 3,
+  "scores": [
+   0.4733,
+   0.4533,
+   0.4267
+  ],
+  "mean": 0.4511,
+  "sd": 0.0234,
+  "calls": 7.39,
+  "prompt_tokens": 17618,
+  "completion_tokens": 2542,
+  "seconds": 42.8,
+  "usd_per_task": 0.00418,
+  "not_ok_tasks": 0
+ },
+ {
+  "harness": "final",
+  "split": "test_seen",
+  "n": 150,
+  "runs": 3,
+  "scores": [
+   0.6267,
+   0.64,
+   0.6133
+  ],
+  "mean": 0.6267,
+  "sd": 0.0134,
+  "calls": 7.76,
+  "prompt_tokens": 34344,
+  "completion_tokens": 3285,
+  "seconds": 37.4,
+  "usd_per_task": 0.00656,
+  "not_ok_tasks": 0
+ },
+ {
+  "harness": "h1_baseline",
+  "split": "test_unseen",
+  "n": 100,
+  "runs": 3,
+  "scores": [
+   0.61,
+   0.59,
+   0.65
+  ],
+  "mean": 0.6167,
+  "sd": 0.0306,
+  "calls": 6.54,
+  "prompt_tokens": 16101,
+  "completion_tokens": 2296,
+  "seconds": 63.5,
+  "usd_per_task": 0.00379,
+  "not_ok_tasks": 0
+ },
+ {
+  "harness": "final",
+  "split": "test_unseen",
+  "n": 100,
+  "runs": 3,
+  "scores": [
+   0.63,
+   0.63,
+   0.61
+  ],
+  "mean": 0.6233,
+  "sd": 0.0115,
+  "calls": 7.0,
+  "prompt_tokens": 29935,
+  "completion_tokens": 2714,
+  "seconds": 30.2,
+  "usd_per_task": 0.00557,
+  "not_ok_tasks": 0
+ }
+]

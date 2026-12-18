@@ -1,0 +1,22 @@
+{
+ "n": 9,
+ "score": 0.5556,
+ "status": {
+  "ok": 9
+ },
+ "calls_per_task": 7.0,
+ "prompt_tokens_per_task": 30361,
+ "completion_tokens_per_task": 3184,
+ "cost_usd": 0.0545,
+ "wall_seconds_per_task": 32.9,
+ "passed": [
+  167,
+  184,
+  299,
+  475,
+  495
+ ],
+ "harness": "final2",
+ "elapsed_seconds": 124.6,
+ "workers": 3
+}

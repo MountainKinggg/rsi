@@ -1,0 +1,163 @@
+{
+ "sympy__sympy-15379": {
+  "base_commit": "813328e6a9daa2655c03828ed3709af2675f3b29",
+  "speedup": 202.17448454514903,
+  "base_seconds": 6.241615000064485,
+  "ref_seconds": 0.030872417031787336,
+  "patch_sha256": "5939550243ff328ef6ed285ef127d3c9e5c2c60f114143d7804f2404b2ff7f7e"
+ },
+ "sympy__sympy-16134": {
+  "base_commit": "2dd1275d6050605f517b030c92e9ef30c75eab45",
+  "speedup": 40453.40749973454,
+  "base_seconds": 8.382268875022419,
+  "ref_seconds": 0.00020720798056572676,
+  "patch_sha256": "62af1a3cc254a52bfe48869376515d99abee8f88f2afc6ecd57bb0207c7a759c"
+ },
+ "sympy__sympy-19270": {
+  "base_commit": "37df6c20f5fd7511e18685de40a4d47928c3ac88",
+  "speedup": 1.324141872532356,
+  "base_seconds": 0.17288249998819083,
+  "ref_seconds": 0.13056191604118794,
+  "patch_sha256": "a8a983089a1e89a9b4686630e56f92bf8a079434d99e381e9e23a1660f496064"
+ },
+ "sympy__sympy-20228": {
+  "base_commit": "c237fe7f4c1a4abcfaef0e79600e26cba4ac0a6d",
+  "speedup": 1478.1666219917327,
+  "base_seconds": 1.6787655829684809,
+  "ref_seconds": 0.0011357079492881894,
+  "patch_sha256": "5d02d957b40d726588c2406c9fd2bca979b0f1861c5057cda5dcdc44e722d7f5"
+ },
+ "sympy__sympy-20384": {
+  "base_commit": "ae883bfd31129a2a27d7ff5015980120a0c5966a",
+  "speedup": 39.543905079105336,
+  "base_seconds": 6.3221856250893325,
+  "ref_seconds": 0.15987762494478375,
+  "patch_sha256": "46e5cde1f7ad589e85a431f5216c4307397833f3f73294b16851984ff39edbb9"
+ },
+ "sympy__sympy-20989": {
+  "base_commit": "3572b1955d089e94d5af5b388b557fc26719ee1b",
+  "speedup": 1.9917140744449298,
+  "base_seconds": 12.886244749999605,
+  "ref_seconds": 6.469927041907795,
+  "patch_sha256": "35d2f8f8f3c47490172c259ce6a4838eae3a72cf21423bce270da2a7090d54b5"
+ },
+ "sympy__sympy-21169": {
+  "base_commit": "aa22709cb7df2d7503803d4b2c0baa7aa21440b6",
+  "speedup": 3.510550119260781,
+  "base_seconds": 7.168880208977498,
+  "ref_seconds": 2.0420959580224007,
+  "patch_sha256": "7fffe147119b720fb006f5fe5700fda82ac7cc715276b5eeb69f35527734177b"
+ },
+ "sympy__sympy-21391": {
+  "base_commit": "8ddf9c29e345df987e82f8c5905dd0b32ea0a4b6",
+  "speedup": 1.757250108766911,
+  "base_seconds": 4.19280937500298,
+  "ref_seconds": 2.3860060409642756,
+  "patch_sha256": "7a2a073b051244c7bd5061195610d842629fcc3f306229ca2f69a8766e0a9d11"
+ },
+ "sympy__sympy-21455": {
+  "base_commit": "f2e4a7cfe79dafa7d1dea8e9c56c6db4f2d97c0a",
+  "speedup": 2.3975967610257682,
+  "base_seconds": 0.003990500001236796,
+  "ref_seconds": 0.0016643749549984932,
+  "patch_sha256": "8b036089e7e251bf373d58d86b510f7c7a5fde7be4c83f5c624285b1aeb36a35"
+ },
+ "sympy__sympy-21501": {
+  "base_commit": "65e1ad3d48ca445b91386c39fe18c482d2e48b4e",
+  "speedup": 20.90359702380636,
+  "base_seconds": 0.6899014589143917,
+  "ref_seconds": 0.03300395898986608,
+  "patch_sha256": "fd3a0dde51c6341c6cdd83565ffc0819e9540f81aaeb90760e04fd9c066eebee"
+ },
+ "sympy__sympy-21543": {
+  "base_commit": "a4327423750065efe9a087a60c20e33b1dba653e",
+  "speedup": 1.9040587905654471,
+  "base_seconds": 17.594128708005883,
+  "ref_seconds": 9.24032849993091,
+  "patch_sha256": "ccc774e0ab057e88fab3145b3fbd2ba7aecac53359f6b42c7dc49573bbb815f0"
+ },
+ "sympy__sympy-21954": {
+  "base_commit": "b8156f36f0f3144c5e3b66002b9e8fcbe2ee66c4",
+  "speedup": 3.677278643276994,
+  "base_seconds": 0.0011883749393746257,
+  "ref_seconds": 0.0003231669543311,
+  "patch_sha256": "3d2cbc9c753866fe85a265e262e7a370a1cce77f76eb2735d84bbf0b8338159e"
+ },
+ "sympy__sympy-23696": {
+  "base_commit": "71916a99e5b477953dea567110875ae69bd9ffd7",
+  "speedup": 493.7141132545115,
+  "base_seconds": 0.009236375102773309,
+  "ref_seconds": 1.8707942217588425e-05,
+  "patch_sha256": "d9442485f9f8eb4b7a67b710b5633a729355010c430aa4f330bb34362300ff6f"
+ },
+ "sympy__sympy-24313": {
+  "base_commit": "8ad4f490fecc269eac69a6976b50f44396f6a1ad",
+  "speedup": 2280.3917288367843,
+  "base_seconds": 5.328513792017475,
+  "ref_seconds": 0.002336665987968445,
+  "patch_sha256": "32e82118d9d3bdbec2849c953f962ac753cac002a453d5baf7876f53c4b35d3e"
+ },
+ "sympy__sympy-24485": {
+  "base_commit": "6f0fd470a4f7a582c21d3a610798943817d0a334",
+  "speedup": 15.076946562239176,
+  "base_seconds": 0.047997458023019135,
+  "ref_seconds": 0.0031834999099373817,
+  "patch_sha256": "983efc18400b7202eaf5f27137c744ddf6aac12c5d21e7735c51199d379a820b"
+ },
+ "sympy__sympy-24884": {
+  "base_commit": "ee255925dca1ac582644b8c88ebfcf89ef9bcf1f",
+  "speedup": 2.6460079656354933,
+  "base_seconds": 0.048189208027906716,
+  "ref_seconds": 0.018212041934020817,
+  "patch_sha256": "5c0a32b131d5735dd17364134083a8c3fa25f1d6b1676e4af3806cd86a7ad3ae"
+ },
+ "sympy__sympy-25452": {
+  "base_commit": "c226febc80e48826d4314f63a391b31c4d20cfeb",
+  "speedup": 29.595543346375646,
+  "base_seconds": 0.012636083993129432,
+  "ref_seconds": 0.0004269590135663748,
+  "patch_sha256": "63df7c88ca0afb1df7d9bc17453b8cd6060536afd0c1e9263033e51a011a2971"
+ },
+ "sympy__sympy-25631": {
+  "base_commit": "e998c1af2c1c2acd89fcd0763bd2bce2210baf36",
+  "speedup": 4.273940530127914,
+  "base_seconds": 27.0243330829544,
+  "ref_seconds": 6.323048459016718,
+  "patch_sha256": "8b01a267a1504a42e37bfe7e3e936e231c111491dd8c6fad8f1f51670847a4e0"
+ },
+ "sympy__sympy-26057": {
+  "base_commit": "02eeb233a4078fb5f97a76bafbb36433691b372b",
+  "speedup": 23.89052625603206,
+  "base_seconds": 2.9313556250417605,
+  "ref_seconds": 0.12269949994515628,
+  "patch_sha256": "a0c4f58040ccd49ac261d8198c9f329db5a69912244f68d4f5c73ba8578c7193"
+ },
+ "sympy__sympy-26063": {
+  "base_commit": "93ceab17149ed2d92e614b1916803624f6577d32",
+  "speedup": 120.88394637305485,
+  "base_seconds": 2.9675346669973806,
+  "ref_seconds": 0.024548624991439283,
+  "patch_sha256": "6d3971a95c6b8086d8cffbd1c305ddf2f96be3939683a1922268a2c27f9d0ead"
+ },
+ "sympy__sympy-26367": {
+  "base_commit": "a775d74879aab1bc1d8fe2193511880cdbd34cc6",
+  "speedup": 13.152487410081575,
+  "base_seconds": 0.007719957968220115,
+  "ref_seconds": 0.0005869580199941993,
+  "patch_sha256": "08d533aaca393522a469a6c83f077395ed9c827318ad15580d0ea459a081890a"
+ },
+ "sympy__sympy-26710": {
+  "base_commit": "ce4fbc144c757f16bd3e80082ead6375a302de34",
+  "speedup": 2.0135638104296967,
+  "base_seconds": 0.0009404169395565987,
+  "ref_seconds": 0.0004670410417020321,
+  "patch_sha256": "9d876af1fe69f0c073f68b8b97ff1066338a161427f56b68460f89d6a416c118"
+ },
+ "sympy__sympy-27051": {
+  "base_commit": "a912bdfea081dd08b727118ce8bbc0f45c246730",
+  "speedup": 3626.6495039013585,
+  "base_seconds": 0.008765665930695832,
+  "ref_seconds": 2.4170149117708206e-06,
+  "patch_sha256": "dc107e5566e16a06e8eec81944c631c81a0a78e14b2dfd6886d0e3c307a69ef3"
+ }
+}

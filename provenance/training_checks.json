@@ -1,0 +1,704 @@
+[
+ {
+  "generation": "g03b",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g03b",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g03b",
+  "task_id": 14,
+  "checks": 7,
+  "differences": [
+   {
+    "case": 2,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 3,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "True"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g03d",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g03d",
+  "task_id": 6,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g03d",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g03d",
+  "task_id": 18,
+  "checks": 26,
+  "differences": [
+   {
+    "case": 3,
+    "base": [
+     "Symbol",
+     "x0"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "Symbol",
+     "x0"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   },
+   {
+    "case": 8,
+    "base": [
+     "Symbol",
+     "_x"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g04",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g04",
+  "task_id": 11,
+  "checks": 12,
+  "differences": [
+   {
+    "case": 5,
+    "base": [
+     "Rational",
+     "-7/6"
+    ],
+    "edited": [
+     "raised",
+     "ValueError"
+    ]
+   },
+   {
+    "case": 6,
+    "base": [
+     "Rational",
+     "1/6"
+    ],
+    "edited": [
+     "raised",
+     "ValueError"
+    ]
+   },
+   {
+    "case": 7,
+    "base": [
+     "Rational",
+     "-7/2"
+    ],
+    "edited": [
+     "raised",
+     "ValueError"
+    ]
+   },
+   {
+    "case": 9,
+    "base": [
+     "Integer",
+     "2"
+    ],
+    "edited": [
+     "raised",
+     "ValueError"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g04",
+  "task_id": 18,
+  "checks": 26,
+  "differences": []
+ },
+ {
+  "generation": "g05",
+  "task_id": 0,
+  "checks": 8,
+  "differences": [
+   {
+    "case": 0,
+    "base": [
+     "str",
+     "'mapped(mapped(x))'"
+    ],
+    "edited": [
+     "str",
+     "'f(f(x))'"
+    ]
+   },
+   {
+    "case": 1,
+    "base": [
+     "str",
+     "'f{\\\\left (f{\\\\left (x \\\\right )} \\\\right )}'"
+    ],
+    "edited": [
+     "str",
+     "'f(f(x))'"
+    ]
+   },
+   {
+    "case": 2,
+    "base": [
+     "str",
+     "\"Function('f')(Function('f')(Symbol('x')))\""
+    ],
+    "edited": [
+     "str",
+     "\"f(f(Symbol('x')))\""
+    ]
+   },
+   {
+    "case": 7,
+    "base": [
+     "str",
+     "'wrap(wrap(x))'"
+    ],
+    "edited": [
+     "str",
+     "'f(f(x))'"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g05",
+  "task_id": 14,
+  "checks": 7,
+  "differences": [
+   {
+    "case": 0,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "BooleanTrue",
+     "True"
+    ]
+   },
+   {
+    "case": 1,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "BooleanTrue",
+     "True"
+    ]
+   },
+   {
+    "case": 3,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "BooleanTrue",
+     "True"
+    ]
+   },
+   {
+    "case": 4,
+    "base": [
+     "bool",
+     "False"
+    ],
+    "edited": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "BooleanFalse",
+     "False"
+    ]
+   },
+   {
+    "case": 6,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "BooleanFalse",
+     "False"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g06",
+  "task_id": 6,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g06",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g06",
+  "task_id": 14,
+  "checks": 7,
+  "differences": [
+   {
+    "case": 2,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 6,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06",
+  "task_id": 18,
+  "checks": 26,
+  "differences": [
+   {
+    "case": 7,
+    "base": [
+     "Symbol",
+     "_x"
+    ],
+    "edited": [
+     "raised",
+     "GeneratorsError"
+    ]
+   },
+   {
+    "case": 8,
+    "base": [
+     "Symbol",
+     "_x"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   },
+   {
+    "case": 9,
+    "base": [
+     "Add",
+     "_x - a - x"
+    ],
+    "edited": [
+     "raised",
+     "GeneratorsError"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06b",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g06b",
+  "task_id": 14,
+  "checks": 7,
+  "differences": [
+   {
+    "case": 4,
+    "base": [
+     "bool",
+     "False"
+    ],
+    "edited": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 6,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06b",
+  "task_id": 18,
+  "checks": 26,
+  "differences": [
+   {
+    "case": 8,
+    "base": [
+     "Symbol",
+     "_x"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06b",
+  "task_id": 20,
+  "checks": 9,
+  "differences": [
+   {
+    "case": 1,
+    "base": [
+     "MutableDenseMatrix",
+     "Matrix([\n[0, 2],\n[0, 0]])"
+    ],
+    "edited": [
+     "raised",
+     "AttributeError"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "MutableDenseMatrix",
+     "Matrix([\n[  x, x**2],\n[x*y,    y]])"
+    ],
+    "edited": [
+     "raised",
+     "AttributeError"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06c",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g06c",
+  "task_id": 14,
+  "checks": 7,
+  "differences": [
+   {
+    "case": 0,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 1,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 2,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 3,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   },
+   {
+    "case": 6,
+    "base": [
+     "NoneType",
+     "None"
+    ],
+    "edited": [
+     "bool",
+     "False"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06c",
+  "task_id": 18,
+  "checks": 26,
+  "differences": []
+ },
+ {
+  "generation": "g06d",
+  "task_id": 0,
+  "checks": 8,
+  "differences": [
+   {
+    "case": 6,
+    "base": [
+     "str",
+     "'str'"
+    ],
+    "edited": [
+     "str",
+     "'Symbol'"
+    ]
+   },
+   {
+    "case": 7,
+    "base": [
+     "str",
+     "'wrap(wrap(x))'"
+    ],
+    "edited": [
+     "str",
+     "'<function <lambda>.<locals>.<lambda> at <address>>(<function <lambda>.<locals>.<lambda> at <address>>(x))'"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06d",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g06d",
+  "task_id": 18,
+  "checks": 26,
+  "differences": [
+   {
+    "case": 3,
+    "base": [
+     "Symbol",
+     "x0"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   },
+   {
+    "case": 5,
+    "base": [
+     "Symbol",
+     "x0"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   },
+   {
+    "case": 8,
+    "base": [
+     "Symbol",
+     "_x"
+    ],
+    "edited": [
+     "Symbol",
+     "x"
+    ]
+   }
+  ]
+ },
+ {
+  "generation": "g06e",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g06f",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g06f",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g06f",
+  "task_id": 18,
+  "checks": 26,
+  "differences": []
+ },
+ {
+  "generation": "g07",
+  "task_id": 0,
+  "checks": 8,
+  "differences": []
+ },
+ {
+  "generation": "g07",
+  "task_id": 14,
+  "checks": 7,
+  "differences": []
+ },
+ {
+  "generation": "g07",
+  "task_id": 18,
+  "checks": 26,
+  "differences": []
+ },
+ {
+  "generation": "g08",
+  "task_id": 11,
+  "checks": 12,
+  "differences": []
+ },
+ {
+  "generation": "g08",
+  "task_id": 14,
+  "checks": 7,
+  "differences": []
+ }
+]

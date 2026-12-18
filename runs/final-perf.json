@@ -1,0 +1,40 @@
+[
+ {
+  "harness": "h1_baseline",
+  "split": "test",
+  "n": 7,
+  "runs": 3,
+  "scores": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.0,
+  "sd": 0.0,
+  "calls": 28.9,
+  "prompt_tokens": 261212,
+  "completion_tokens": 26483,
+  "seconds": 485.3,
+  "usd_per_task": 0.05128,
+  "not_ok_tasks": 1
+ },
+ {
+  "harness": "final",
+  "split": "test",
+  "n": 7,
+  "runs": 3,
+  "scores": [
+   0.3893,
+   0.4144,
+   0.1793
+  ],
+  "mean": 0.3277,
+  "sd": 0.1291,
+  "calls": 5.72,
+  "prompt_tokens": 28988,
+  "completion_tokens": 11455,
+  "seconds": 203.7,
+  "usd_per_task": 0.01378,
+  "not_ok_tasks": 0
+ }
+]

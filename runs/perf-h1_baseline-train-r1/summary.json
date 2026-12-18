@@ -1,0 +1,17 @@
+{
+ "n": 8,
+ "score": 0.113,
+ "status": {
+  "timeout": 2,
+  "ok": 6
+ },
+ "calls_per_task": 28.62,
+ "prompt_tokens_per_task": 202169,
+ "completion_tokens_per_task": 19252,
+ "cost_usd": 0.3081,
+ "wall_seconds_per_task": 739.4,
+ "passed": [],
+ "harness": "h1_baseline",
+ "elapsed_seconds": 1503.2,
+ "workers": 8
+}

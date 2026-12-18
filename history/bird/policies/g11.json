@@ -1,0 +1,203 @@
+{
+ "candidate": "g11",
+ "source": "g02",
+ "prompt": "You are the improvement agent. Your job is to write an executable policy for a small Qwen model. You can choose the provided tool schedule and write its reusable skills, instructions and stopping rules. Work from training evidence only. Never name an instance, schema, table, file, task, test case, repository-specific function, answer, or data literal. The supplied engine handles IO, timeouts, measurement and guard rails. Give concrete directions that improve decisions when Qwen faces a NEW problem. Think about where the evidence shows it spends calls and which guesses fail. Prefer an actionable short skill over a long list of maxims. When revising, read the last policy and the evidence, isolate one mechanism, and avoid repeating a failed strategy.\n\nCall propose_policy with a diagnosis, a falsifiable prediction, and the complete policy. Do not solve the examples. Only text inside the policy is seen by Qwen. Keep each field succinct.\n\nThe task is text to SQLite with exact equality of the set of result tuples. A validation loop with full column documentation and up to twelve calls averaged eight calls and 50% training accuracy. Compressing the schedule to four free-form calls saved little money and many questions were still lost. A two-call policy that required a full draft immediately and then always reviewed it did even worse. Tools often got trapped in exploration or prematurely submitted a plausible answer with the wrong filters, units, cardinality or columns.\n\nNew engine: the initial prompt has a full relational schema with documentation and real examples. In turn one, the tool design_query requires the answer shape, a specific join or filter plan, and up to three short diagnostic SQL probes. The probes will be executed. No full draft is required at that point. Turn two gets the plan and REAL probe outputs and has to submit a complete SQL SELECT. Turn three, only if needed, has execution feedback to repair the query. Use this engine to design one concise reusable analyst skill. Your system prompt applies to every step. Your draft prompt applies ONLY to the initial plan and probes. Your verify prompt applies to the final SQL and any repair. Each prompt should be under 100 words. Learn from the training regressions without copying any schema-specific information. Choose schema \"focused\" for more docs and fewer examples or \"compact\" for more examples. Choose strategy \"conditional\" for repair only on query execution errors, empty or null scalar, or \"review\" to use a third check every time. Do not select \"duel\" as it is too expensive. No corpus-specific words, table or column names or literals.\n",
+ "context": {
+  "training": {
+   "source": "g02",
+   "outcomes": {
+    "correct": 50,
+    "wrong_value": 31,
+    "wrong_column_count": 8,
+    "numeric_format": 4,
+    "wrong_row_count": 6,
+    "empty_result": 1
+   },
+   "examples": [
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_column_count",
+     "question": "I'd like to review the breadth of each gold-card account's external payment network. For every account that has a gold credit card, could you list: the account id, the district name and region of the branch, the total amount received, the total amount withdrawn, the number of loans taken, and the number of accounts at other banks that money was transferred t",
+     "evidence": "An external counterparty account is an account at another bank that money was transferred to or received from. Amount received refers to credit transactions, which carry transactio",
+     "prediction": "SELECT DISTINCT a.district_id, d.A2\nFROM account a\nJOIN district d ON a.district_id = d.district_id\nLIMIT 20",
+     "reference": "WITH gold_accounts AS (SELECT d.account_id FROM disp d JOIN card c ON c.disp_id = d.disp_id WHERE c.type = 'gold' GROUP BY d.account_id), trans_stats AS (SELECT account_id, SUM(CASE WHEN type = 'PRIJEM' THEN amount ELSE 0 END) AS total_received, SUM(CASE WHEN type = 'VYDAJ' THEN amount ELSE 0 END) AS total_withdrawn, COUNT(DISTINCT CASE WHEN bank IS NOT NULL THEN account END) AS external_counterparty_accounts FROM trans GROUP BY account_id), loan_stats AS (SELECT account_id, COUNT(loan_id) AS loan_count FROM loan G"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "Among all posts whose title contains the phrase 'principal component scores', which one has the most related posts linked to it? For each such post, give me the post title and the number of related posts. If several posts tie for the most, list every one of them with their counts. The count should cover related posts across the site's entire history.",
+     "evidence": "A related post is another post that the community's link records connect to a given post.",
+     "prediction": "WITH post_related_counts AS (\n    SELECT \n        p.Id,\n        p.Title,\n        COUNT(DISTINCT CASE \n            WHEN pl.PostId = p.Id THEN pl.RelatedPostId \n            WHEN pl.RelatedPostId = p.Id THEN pl.PostId \n        END) as num_related\n    FROM posts p\n    LEFT JOIN postLinks pl ON p.Id = pl.PostId OR p.Id = pl.RelatedPostId\n    WHERE p.Title LIKE '%principal component scores%'\n    GROUP BY p.Id, p.Title\n)\nSELECT Title, num_related\nFROM post_related_counts\nWHERE num_related = (SELECT MAX(num_related) FROM p",
+     "reference": "WITH counts AS (SELECT p.Id AS post_id, p.Title AS title, COUNT(DISTINCT pl.RelatedPostId) AS related_posts FROM posts p JOIN postLinks pl ON pl.PostId = p.Id WHERE p.Title LIKE '%principal component scores%' GROUP BY p.Id, p.Title) SELECT title, related_posts FROM counts WHERE related_posts = (SELECT MAX(related_posts) FROM counts) ORDER BY title"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "I'm preparing a partner-bank negotiation and want to focus on our big-city clients. Please tell me, for 1998 (1 January through 31 December 1998), where the money went from gold credit card clients' accounts held at branches in large districts. Specifically: for accounts whose owner has a gold credit card, and whose branch is located in a district with at le",
+     "evidence": "Gold credit card means card type 'gold'; account owner means disposition type 'OWNER'; the counter-account is the partner account at another bank to which a payment is sent; the di",
+     "prediction": "WITH payment_stats AS (\n    SELECT \n        t.bank,\n        t.account,\n        COUNT(*) as payment_count,\n        SUM(t.amount) as total_amount\n    FROM trans t\n    JOIN account a ON t.account_id = a.account_id\n    JOIN disp dd ON a.account_id = dd.account_id\n    JOIN card c ON dd.disp_id = c.disp_id\n    JOIN district d ON a.district_id = d.district_id\n    WHERE c.type = 'gold'\n        AND dd.type = 'OWNER'\n        AND CAST(d.A4 AS INTEGER) >= 250000\n        AND t.type = 'VYDAJ'\n        AND t.date >= '1998-01-01'\n ",
+     "reference": "WITH gold_accounts AS (SELECT d.account_id FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = 'gold' AND d.type = 'OWNER'), outgoing AS (SELECT t.bank AS bank, t.account AS account, COUNT(*) AS n_payments, SUM(t.amount) AS total_amount FROM trans t JOIN account a ON a.account_id = t.account_id JOIN district di ON di.district_id = a.district_id WHERE t.account_id IN (SELECT account_id FROM gold_accounts) AND t.type = 'VYDAJ' AND t.date >= '1998-01-01' AND t.date <= '1998-12-31' AND t.account > 0 AND CAS"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "What was the average reputation of users located in India who created a post in 2010? Please give me a single number rounded to two decimal places. Note: 'in 2010' means the calendar year 2010 based on the post's creation date, and any type of post counts. A user counts as located in India only if their location is actually India - a place that merely contai",
+     "evidence": "",
+     "prediction": "SELECT ROUND(AVG(u.Reputation), 2) as avg_reputation\nFROM users u\nWHERE u.Location = 'India'\nAND EXISTS (\n    SELECT 1 FROM posts p\n    WHERE p.OwnerUserId = u.Id\n    AND p.CreaionDate >= '2010-01-01'\n    AND p.CreaionDate < '2011-01-01'\n)",
+     "reference": "SELECT ROUND(AVG(u.Reputation), 2) AS avg_reputation FROM users u WHERE (trim(u.Location) = 'India' OR (instr(u.Location, ',') > 0 AND trim(substr(u.Location, instr(u.Location, ',') + 1)) = 'India')) AND u.Id IN (SELECT p.OwnerUserId FROM posts p WHERE p.CreaionDate >= '2010-01-01' AND p.CreaionDate < '2011-01-01')"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm profiling the authors behind poorly received R posts to see if they tend to be low-reputation members. Can you give me the average reputation of the users who own posts tagged with the R tag that have a score below 20? Just the single number, rounded to the nearest whole number.",
+     "evidence": "'r' is the tag used on this site for the R programming language for statistical computing.",
+     "prediction": "SELECT ROUND(AVG(u.Reputation))\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE p.Tags LIKE '%<r>%' AND p.Score < 20",
+     "reference": "SELECT ROUND(AVG(u.Reputation)) AS avg_reputation FROM users u WHERE u.Id IN (SELECT p.OwnerUserId FROM posts p WHERE p.Score < 20 AND p.Tags LIKE '%' || '<' || 'r' || '>' || '%')"
+    },
+    {
+     "calls": 3,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "Which set contains the Aven Mindcensor printing that uses the newest card frame? I want the set's name and its release date. Count every printing, including promotional and online-only ones. If several printings share the newest frame, use the most recently released one; if the release dates tie too, list each such set once. Please give me the set name, not ",
+     "evidence": "Frame version: the frame style used for a printing; frame styles are identified by the year that style was introduced.",
+     "prediction": "SELECT s.name, s.releaseDate\nFROM cards c\nJOIN sets s ON c.setCode = s.code\nWHERE c.name = 'Aven Mindcensor'\nAND c.frameVersion = 'future'",
+     "reference": "SELECT DISTINCT s.name AS setName, s.releaseDate FROM cards AS c JOIN sets AS s ON s.code = c.setCode WHERE c.name = 'Aven Mindcensor' AND CAST(c.frameVersion AS INTEGER) = (SELECT MAX(CAST(frameVersion AS INTEGER)) FROM cards WHERE name = 'Aven Mindcensor') AND s.releaseDate = (SELECT MAX(s2.releaseDate) FROM cards AS c2 JOIN sets AS s2 ON s2.code = c2.setCode WHERE c2.name = 'Aven Mindcensor' AND CAST(c2.frameVersion AS INTEGER) = (SELECT MAX(CAST(frameVersion AS INTEGER)) FROM cards WHERE name = 'Aven Mindcensor"
+    },
+    {
+     "calls": 8,
+     "score": 0.0,
+     "outcome": "numeric_format",
+     "question": "For a stats segment on creature power creep, I want to size the middle-to-big power band: how many card printings have a power greater than 3 and at most 10? Note that 3 itself is out (strictly greater than 3), but 10 itself counts (at most 10). Just the total number of printings, please.",
+     "evidence": "A printing is one printed appearance of a card in a set \u2013 the same card name appearing in different sets counts as several printings.",
+     "prediction": "SELECT COUNT(*) FROM cards WHERE type LIKE '%Creature%' AND power IS NOT NULL AND power != '' AND CAST(power AS REAL) > 3 AND CAST(power AS REAL) <= 10",
+     "reference": "SELECT COUNT(*) FROM cards WHERE CAST(power AS REAL) > 3 AND CAST(power AS REAL) <= 10"
+    },
+    {
+     "calls": 9,
+     "score": 0.0,
+     "outcome": "wrong_row_count",
+     "question": "I'm writing an article about the Italian Grand Prix and want to know which first names recur among the drivers who finished second in that race. For every forename carried by two or more runners-up of the Italian Grand Prix across all its editions in the data, please give me one row with the forename and the number of runners-up who carried it. Order the row",
+     "evidence": "A runner-up is the driver who finished second in an edition of the Italian Grand Prix.",
+     "prediction": "SELECT d.forename, COUNT(*) as runnerup_count\nFROM races r\nJOIN results res ON r.raceId = res.raceId\nJOIN drivers d ON res.driverId = d.driverId\nWHERE r.name = 'Italian Grand Prix' AND res.position = 2\nGROUP BY d.forename\nHAVING COUNT(*) >= 2\nORDER BY runnerup_count DESC, d.forename ASC",
+     "reference": "SELECT d.forename AS forename, COUNT(DISTINCT d.driverId) AS runner_ups FROM races AS r INNER JOIN results AS x ON x.raceId = r.raceId INNER JOIN drivers AS d ON d.driverId = x.driverId WHERE r.name = 'Italian Grand Prix' AND x.position = 2 GROUP BY d.forename HAVING COUNT(DISTINCT d.driverId) > 1 ORDER BY runner_ups DESC, d.forename"
+    },
+    {
+     "calls": 11,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm reviewing what the money leaving our Pisek district branch's accounts is actually used for. What percentage of the total amount of outgoing payments that state a payment purpose went to household bill payments (SIPO)? Please give me a single percentage value, rounded to two decimals. Note this should be based only on payments that state a purpose, not al",
+     "evidence": "VYDAJ marks a transaction where money leaves the account. SIPO is the code for household bill payments. A payment states its purpose through its transaction characterization.",
+     "prediction": "SELECT \n    ROUND(100.0 * SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) / SUM(t.amount), 2) as percentage\nFROM trans t\nJOIN account a ON t.account_id = a.account_id\nJOIN district d ON a.district_id = d.district_id\nWHERE d.A2 = 'Pisek'\n    AND t.type = 'VYDAJ'\n    AND t.k_symbol IS NOT NULL\n    AND t.k_symbol != ''",
+     "reference": "SELECT ROUND(SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) * 100.0 / SUM(t.amount), 2) AS sipo_percentage_of_purposed_outgoing_payments FROM trans t JOIN account a ON t.account_id = a.account_id JOIN district d ON a.district_id = d.district_id WHERE d.A2 = 'Pisek' AND t.type = 'VYDAJ' AND t.k_symbol IS NOT NULL AND TRIM(t.k_symbol) <> ''"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "wrong_value",
+     "question": "I'm building an artifact-heavy Commander deck and want to know the size of the pool of zero-cost cards available to me. How many different cards have a printed mana cost of {0} and are legal in Commander? A card is legal in Commander if its Commander legality entry is marked Legal.",
+     "evidence": "Printed mana cost of 0 means the cost shown on the card is {0}. Commander is a format of play in which any card marked Legal for that format is playable.",
+     "prediction": "SELECT COUNT(DISTINCT c.uuid)\nFROM cards c\nINNER JOIN legalities l ON c.uuid = l.uuid\nWHERE c.manaCost = '{0}'\n  AND l.format = 'commander'\n  AND l.status = 'Legal'",
+     "reference": "SELECT COUNT(DISTINCT c.name) AS different_cards FROM cards c JOIN legalities l ON c.uuid = l.uuid WHERE c.manaCost = '{0}' AND l.format = 'commander' AND l.status = 'Legal'"
+    },
+    {
+     "calls": 12,
+     "score": 0.0,
+     "outcome": "empty_result",
+     "question": "I want to find out whether our borrowing households from larger population centres transact differently from local ones. For every account at the Prachatice branch that has taken at least one loan, please give me: the account number, the account opening date, the total amount ever borrowed, how many outside bank counterparties the account has transacted with",
+     "evidence": "An outside bank counterparty is a bank account at another institution that money was sent to or received from on a transfer transaction. District population is the number of inhabi",
+     "prediction": "SELECT account_id, COUNT(*) FROM disp WHERE type = 'OWNER' GROUP BY account_id HAVING COUNT(*) > 1",
+     "reference": "WITH borrowers AS (SELECT a.account_id, a.date AS opening_date, (SELECT SUM(l.amount) FROM loan l WHERE l.account_id = a.account_id) AS total_borrowed FROM account a WHERE a.district_id = (SELECT district_id FROM district WHERE A2 = 'Prachatice') AND a.account_id IN (SELECT account_id FROM loan)), owners AS (SELECT d.account_id, c.district_id AS home_district_id FROM disp d JOIN client c ON c.client_id = d.client_id WHERE d.type = 'OWNER'), counterparties AS (SELECT account_id, COUNT(DISTINCT account) AS cnt FROM t"
+    },
+    {
+     "calls": 7,
+     "score": 0.0,
+     "outcome": "numeric_format",
+     "question": "Among comments attached to existing posts with exactly one comment record in the data, how many have a score of zero?",
+     "evidence": "",
+     "prediction": "SELECT COUNT(*) FROM comments c WHERE c.Score = 0 AND c.PostId IN (SELECT PostId FROM comments GROUP BY PostId HAVING COUNT(*) = 1)",
+     "reference": "SELECT COUNT(*) FROM comments AS c JOIN posts AS p ON p.Id = c.PostId WHERE c.Score = 0 AND c.PostId IN (SELECT x.PostId FROM comments AS x GROUP BY x.PostId HAVING COUNT(*) = 1)"
+    }
+   ]
+  },
+  "prior": {
+   "scores": [
+    {
+     "name": "g07b",
+     "n": 32,
+     "accuracy": 0.28125
+    },
+    {
+     "name": "g08",
+     "n": 32,
+     "accuracy": 0.25
+    },
+    {
+     "name": "g09",
+     "n": 32,
+     "accuracy": 0.40625
+    },
+    {
+     "name": "g10",
+     "n": 32,
+     "accuracy": 0.34375
+    }
+   ],
+   "regressions": [
+    {
+     "question": "Give the text and author's display name for the latest ten comments on the post titled 'Analysing wind data with R', newest comment first.",
+     "evidence": "",
+     "prediction": "SELECT Text, UserDisplayName FROM comments WHERE PostId = (SELECT Id FROM posts WHERE Title = 'Analysing wind data with R') ORDER BY CreationDate DESC LIMIT 10",
+     "reference": "SELECT c.Text, u.DisplayName FROM comments AS c JOIN posts AS p ON c.PostId = p.Id LEFT JOIN users AS u ON c.UserId = u.Id WHERE p.Title = 'Analysing wind data with R' ORDER BY c.CreationDate DESC, c.Id DESC LIMIT 10"
+    },
+    {
+     "question": "I'm auditing accounts on the stats forum. What is the id of the youngest user account whose display name is Michael? If two or more such accounts tie as the youngest, give me the smallest id.",
+     "evidence": "",
+     "prediction": "SELECT Id FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC, Id ASC LIMIT 1",
+     "reference": "SELECT Id FROM users WHERE DisplayName = 'Michael' AND Age = (SELECT MIN(Age) FROM users WHERE DisplayName = 'Michael') ORDER BY Id LIMIT 1"
+    },
+    {
+     "question": "The loan of 98832 approved on January 3rd, 1996 has one applicant account. For that account, list every counterparty it had paid before January 3rd, 1996. A counterparty means a specific account number at a specific bank, so give me one row per bank code and account number combination. For each counterparty I need the bank code, the account number, the numbe",
+     "evidence": "VYDAJ denotes an outgoing payment (debit); PRIJEM denotes an incoming payment (credit).",
+     "prediction": "SELECT bank, account, COUNT(*) AS payment_count, SUM(amount) AS total_amount FROM trans WHERE account_id = 4907 AND type = 'VYDAJ' AND date < '1996-01-03' GROUP BY bank, account ORDER BY total_amount DESC",
+     "reference": "SELECT t.bank AS bank_code, t.account AS counterparty_account, COUNT(*) AS payment_count, SUM(t.amount) AS total_paid FROM trans t WHERE t.account_id = (SELECT l.account_id FROM loan l WHERE l.date = '1996-01-03' AND l.amount = 98832) AND t.type = 'VYDAJ' AND t.date < '1996-01-03' AND t.account > 0 "
+    },
+    {
+     "question": "I'm writing a retrospective on German F1 drivers born between 1971 and 1985, and I'd like to quantify how often each of them reached the final part of qualifying. For every German driver born in 1971 through 1985 inclusive, over their entire career (every race on record), please give me their forename, surname, Wikipedia page link, date of birth, and the num",
+     "evidence": "Q3 is the third and final part of the qualifying session that sets the starting grid; a driver's Q3 time is the lap time recorded for them in that par",
+     "prediction": "SELECT \n    d.forename,\n    d.surname,\n    d.url,\n    d.dob,\n    COUNT(q.q3) AS q3_times\nFROM drivers d\nJOIN qualifying q ON d.driverId = q.driverId\nWHERE d.nationality = 'German'\n  AND d.dob BETWEEN '1971-01-01' AND '1985-12-31'\n  AND q.q3 IS NOT NULL\nGROUP BY d.driverId\nORDER BY q3_times DESC, d.d",
+     "reference": "SELECT d.forename, d.surname, d.url, d.dob, COUNT(NULLIF(q.q3, '')) AS q3_times FROM drivers d LEFT JOIN qualifying q ON q.driverId = d.driverId WHERE d.nationality = 'German' AND STRFTIME('%Y', d.dob) BETWEEN '1971' AND '1985' GROUP BY d.driverId ORDER BY q3_times DESC, d.dob ASC"
+    },
+    {
+     "question": "Who set the fastest time in Q3 (the final qualifying session) at the 2017 Italian Grand Prix? Please give me the driver's reference name (the short identifier like 'hamilton') as the result. If two drivers set the same fastest Q3 time, give me both of their reference names.",
+     "evidence": "Q3: the final qualifying session of a Grand Prix weekend",
+     "prediction": "SELECT d.driverRef\nFROM qualifying q\nJOIN drivers d ON q.driverId = d.driverId\nWHERE q.raceId = (SELECT raceId FROM races WHERE year = 2017 AND name LIKE '%Italian%')\n  AND q.q3 = (SELECT MIN(q3) FROM qualifying WHERE raceId = q.raceId AND q3 IS NOT NULL)",
+     "reference": "SELECT d.driverRef FROM qualifying q JOIN drivers d ON d.driverId = q.driverId JOIN races r ON r.raceId = q.raceId WHERE r.year = 2017 AND r.name = 'Italian Grand Prix' AND q.q3 IS NOT NULL AND q.q3 != '' AND q.q3 = (SELECT MIN(q3) FROM qualifying WHERE raceId = q.raceId AND q3 IS NOT NULL AND q3 !="
+    }
+   ]
+  }
+ },
+ "proposal": {
+  "diagnosis": "Half of training losses are wrong values: unstated extra filters, aggregates over join-duplicated rows instead of distinct entities, unhandled blank/null/placeholder sentinels, guessed column domains (e.g., coded columns compared to invented literals), and missing date upper bounds. Another 8 answers were exploratory fragments with missing requested columns. The model rarely inspects real column values and submits plausible SQL unchecked; conditional repair would almost never fire since bad SQL still executes and returns rows.",
+  "policy": {
+   "draft": "List every requested output field in order, plus tie, sort, and rounding rules. Name the join path and each filter with its source phrase; include no filter the request does not state. Use up to three tiny probes (DISTINCT, LIMIT, COUNT) for whatever you would otherwise guess: distinct values of coded or format columns, min/max of numeric-looking text, one sample row per join direction. If an identifier or link direction is ambiguous, probe it \u2014 never assume a literal.",
+   "schema": "focused",
+   "strategy": "review",
+   "system": "You translate requests into SQLite; grading requires the exact result tuples. Discipline: reread the request first; quote every required output field, filter, unit, tie rule, and rounding before acting. Never guess a column's domain, format, or codes \u2014 inspect real values. Treat blank, whitespace, placeholder, and null as missing. Every filter must trace to a phrase in the request; add none extra. Aggregate the unit the request names, not joined rows. Probes and samples are never answers; a submitted SELECT must be complete.",
+   "verify": "Submit one SELECT with exactly the requested fields, in order. Check each against the request: aggregates count the named unit (distinct entities, not joined rows); blank, whitespace, placeholder, and null never win a minimum or first-row pick; numeric text is CAST before comparing; dates have both bounds; rounding is exact; 'for every' keeps zero-count rows; existence words require the parent join. If a check fails, execution failed, or the result is empty or null when it should not be, name that one defect and repair only it; otherwise resubmit unchanged."
+  },
+  "prediction": "On comparable tasks, probing coded-column domains before drafting plus the field/sentinel/unit checklist at review should cut wrong_value and wrong_column_count losses: training accuracy rises from 50% to at least 62%, and no submitted answer is a probe fragment. Falsified if accuracy stays at or below 50% or the review pass flips previously correct answers."
+ },
+ "usage": {
+  "prompt_tokens": 5641,
+  "completion_tokens": 11045,
+  "cost": 0.019388,
+  "seconds": 81.95,
+  "finish_reason": "tool_calls"
+ },
+ "errors": []
+}

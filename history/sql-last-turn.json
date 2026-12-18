@@ -1,0 +1,59 @@
+{
+ "purpose": "Post-selection training diagnostic only. Neither labels nor outcomes can select a solver.",
+ "cohort": "All g02 train2 attempts reaching turn twelve. Replay calls 1 to 11 without assistant prose.",
+ "change": "At turn twelve only, give both tools or a final-turn instruction with submit only.",
+ "outcome": "Mean execution accuracy on identical training prefixes. Average repeats before bootstrapping.",
+ "limits": "This estimates the combined last-turn intervention for this selected cohort. It cannot identify the effect of column metadata or the overall holdout effect.",
+ "source": "bird-g02-train2-r1",
+ "ids": [
+  72,
+  73,
+  75,
+  76,
+  79,
+  86,
+  88,
+  95,
+  97,
+  105,
+  109,
+  131,
+  145,
+  148,
+  209,
+  212,
+  213,
+  214,
+  216,
+  220,
+  222,
+  225,
+  230,
+  233,
+  234,
+  267,
+  268,
+  280
+ ],
+ "repeats": 3,
+ "order": [
+  [
+   "free",
+   "submit"
+  ],
+  [
+   "submit",
+   "free"
+  ],
+  [
+   "free",
+   "submit"
+  ]
+ ],
+ "prefix_sha256": "4b81f4adc6117538456d399478862b5d5c8e1156351627d146403db8aca8eadb",
+ "source_sha256": "1ae2b02b842a459315fd7a7cb516065a3faf8eba0cb1e9989636475df445c8b6",
+ "variant_sha256": {
+  "free": "6f42b84bee28f72b33467d280b2ad065bbaa81406b3d56e403167afaaf7eb56b",
+  "submit": "664ec754491eb2772e863f5529301ad4d7467824838d9159ed520c7ffb7c25ad"
+ }
+}
